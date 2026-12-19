@@ -41,6 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appItem.submenu = appMenu; main.addItem(appItem)
         let fileItem = NSMenuItem(); let file = NSMenu(title: L10n.string(.menuFile))
         let open = file.addItem(withTitle: L10n.string(.menuOpenPhoto), action: #selector(ViewerController.openPanel), keyEquivalent: "o"); open.target = viewer
+        let exportItem = file.addItem(withTitle: L10n.string(.menuExport), action: #selector(ViewerController.exportPhoto), keyEquivalent: "e")
+        exportItem.keyEquivalentModifierMask = [.command, .shift]; exportItem.target = viewer
+        let printItem = file.addItem(withTitle: L10n.string(.menuPrint), action: #selector(ViewerController.printPhoto), keyEquivalent: "p")
+        printItem.target = viewer
         let reveal = file.addItem(withTitle: L10n.string(.menuRevealInFinder), action: #selector(ViewerController.revealInFinder), keyEquivalent: "r")
         reveal.keyEquivalentModifierMask = [.command, .shift]; reveal.target = viewer
         file.addItem(.separator())

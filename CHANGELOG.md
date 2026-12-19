@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+### Added
+- Native photo printing (`⌘P`, File menu) with live print preview, **Fit to Page**, **Fill Page**, **100% (Actual Size)**, **Custom Scale** (10%–400% relative to fit), physical output dimension readout (`cm`/`in`), **Center on page**, full-resolution background loading, and HDR-to-SDR conversion.
+- Multi-directional scroll/trackpad panning when zoomed (while keeping `⌘` + scroll wheel zoom anchored at the cursor).
+- Minimalist Export sheet (`⇧⌘E`, File menu) supporting system-available **JPEG**, **PNG**, **TIFF** (8-bit/16-bit), **HEIC**, and **AVIF** formats, quality slider, resize presets (original or max edge `3840`/`2560`/`1920`/`1280` px), alpha flattening onto white for JPEG, and background encoding via `ImageExporter`.
+- CPU-side ICC profile, CICP color tags, 10/12/16-bit, and gain-map HDR decoding (`CImageDecoder` + `ViewerCore`).
+- HDR/EDR canvas presentation with a Settings toggle to disable extended dynamic range and tone-map to SDR.
+- Full localization for all new UI strings and messages across all 8 supported languages (`EN`, `DE`, `FR`, `ES`, `PL`, `LT`, `NL`, `UA`).
+- Unit tests for export formats, round-trip CPU decoding, resizing, alpha flattening, ICC/CICP/PQ headroom, and gain maps.
+
+### Fixed
+- Fixed print preview ignoring scaling changes by publishing KVO notifications from `PrintAccessoryViewController` and switching pagination to `.clip` with zero margins.
+- Fixed print offset border on the left/top and off-center output by overriding `locationOfPrintRect(_:)` to return `.zero` and centering on the physical paper bounds.
+
+### Changed
+- Kept the toolbar lean and minimalistic by keeping Export and Print actions in the File menu with keyboard shortcuts only, and documented this rule in `AGENTS.md`.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

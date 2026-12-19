@@ -790,6 +790,59 @@ struct ViewerCoreTests {
         try expectTrue(decHLG.isHDR)
         try expectTrue(CGColorSpaceIsHLGBased(decHLG.image.colorSpace!))
     }
+
+    func testExportFormatsResizeAndAlphaFlattening() throws {
+        let dir = try temporaryDirectory()
+        let sample = try ImageDecoder.decode(fixture("sample.png"), maximumDimension: nil).image
+
+        for format in ExportFormat.supportedFormats {
+            let outURL = dir.appendingPathComponent("out.\(format.fileExtension)")
+            let opts = ExportOptions(format: format, quality: 85, tiffBitDepth: .eight, maxDimension: nil)
+            let bytesWritten = try ImageExporter.export(image: sample, to: outURL, options: opts)
+            try expectGreater(bytesWritten, 0, format.rawValue)
+            try expectTrue(FileManager.default.fileExists(atPath: outURL.path))
+        }
+
+        // Verify JPEG, PNG, and AVIF round-trip cleanly through our CPU decoder.
+        for format in [ExportFormat.jpeg, .png, .avif] where format.isSupportedBySystem {
+            let outURL = dir.appendingPathComponent("roundtrip.\(format.fileExtension)")
+            try ImageExporter.export(image: sample, to: outURL, options: ExportOptions(format: format, quality: 92))
+            do {
+                let decoded = try ImageDecoder.decode(outURL, maximumDimension: nil)
+                try expectEqual(decoded.originalWidth, 16, format.rawValue)
+                try expectEqual(decoded.originalHeight, 12, format.rawValue)
+            } catch {
+                throw CheckFailure(description: "roundtrip \(format.rawValue) failed: \(error)")
+            }
+        }
+
+        // Verify 16-bit TIFF export succeeds and writes non-empty file.
+        let tiff16URL = dir.appendingPathComponent("out16.tif")
+        let tiffBytes = try ImageExporter.export(
+            image: sample,
+            to: tiff16URL,
+            options: ExportOptions(format: .tiff, tiffBitDepth: .sixteen)
+        )
+        try expectGreater(tiffBytes, 0)
+
+        // Verify resize targetSize preserves aspect ratio.
+        let resized = ImageExporter.targetSize(forWidth: 4000, height: 2000, maxDimension: 1920)
+        try expectEqual(resized.width, 1920)
+        try expectEqual(resized.height, 960)
+        let unchanged = ImageExporter.targetSize(forWidth: 800, height: 600, maxDimension: 1920)
+        try expectEqual(unchanged.width, 800)
+        try expectEqual(unchanged.height, 600)
+
+        // Verify transparent PNG flattened to JPEG does not turn completely black.
+        let alpha = try ImageDecoder.decode(fixture("alpha.png"), maximumDimension: nil).image
+        let jpgURL = dir.appendingPathComponent("alpha-flat.jpg")
+        try ImageExporter.export(image: alpha, to: jpgURL, options: ExportOptions(format: .jpeg, quality: 95))
+        let flatDecoded = try ImageDecoder.decode(jpgURL, maximumDimension: nil)
+        let flatBytes = flatDecoded.image.dataProvider!.data! as Data
+        try expectGreater(flatBytes[0], 180, "alpha red composited over white")
+        try expectGreater(flatBytes[1], 140, "alpha green composited over white")
+        try expectGreater(flatBytes[2], 120, "alpha blue composited over white")
+    }
 }
 
 @main
@@ -819,7 +872,8 @@ struct TestRunner {
             ("testWebPEmbeddedICCProfile", { try $0.testWebPEmbeddedICCProfile() }),
             ("testPNGColorProfilesCICPAnd16Bit", { try $0.testPNGColorProfilesCICPAnd16Bit() }),
             ("testJPEGGainMapISO21496AndUltraHDR", { try $0.testJPEGGainMapISO21496AndUltraHDR() }),
-            ("testAVIF10BitAndHDRColorTags", { try $0.testAVIF10BitAndHDRColorTags() })
+            ("testAVIF10BitAndHDRColorTags", { try $0.testAVIF10BitAndHDRColorTags() }),
+            ("testExportFormatsResizeAndAlphaFlattening", { try $0.testExportFormatsResizeAndAlphaFlattening() })
         ]
         var failures = 0
         for (name, check) in checks {

@@ -19,8 +19,11 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     private var preloadCache: [URL: DecodedImage] = [:]
     private var preloadOperations: [URL: Operation] = [:]
     private var settingsController: SettingsWindowController?
+    private var exportSheetController: ExportSheetController?
+    private var printSettings = PhotoPrintSettings()
     private var photoStatus = ""
     private var currentMetadata: PhotoMetadata?
+    private var currentOriginalSize: CGSize = .zero
 
     private let status = NSTextField(labelWithString: L10n.string(.statusNoPhotoSelected))
     private let count = NSTextField(labelWithString: "—")
@@ -481,6 +484,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         )
         canvas.setAccessibilityLabel(url.lastPathComponent)
         currentMetadata = decoded.metadata
+        currentOriginalSize = CGSize(width: decoded.originalWidth, height: decoded.originalHeight)
         updateInfoOverlay()
         let hdrTag = decoded.isHDR ? "  ·  HDR" : ""
         photoStatus = "\(url.lastPathComponent)  ·  \(decoded.originalWidth) × \(decoded.originalHeight)\(hdrTag)"
@@ -666,6 +670,139 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
+    private func showTransientStatus(_ text: String, duration: TimeInterval = 2.0) {
+        copyStatusTimer?.invalidate()
+        status.stringValue = text
+        let timer = Timer(timeInterval: duration, repeats: false) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.updateZoomUI()
+            }
+        }
+        copyStatusTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    @objc func exportPhoto() {
+        guard let url = index?.current, let window, canvas.displayImage != nil else { return }
+        let width = Int(currentOriginalSize.width) > 0 ? Int(currentOriginalSize.width) : (canvas.copyableImage?.width ?? 1)
+        let height = Int(currentOriginalSize.height) > 0 ? Int(currentOriginalSize.height) : (canvas.copyableImage?.height ?? 1)
+        let sheet = ExportSheetController(sourceURL: url, sourceWidth: width, sourceHeight: height) { [weak self] options in
+            self?.presentExportSavePanel(sourceURL: url, options: options)
+        }
+        exportSheetController = sheet
+        sheet.present(on: window)
+    }
+
+    private func presentExportSavePanel(sourceURL: URL, options: ExportOptions) {
+        guard let window else { return }
+        let panel = NSSavePanel()
+        panel.canCreateDirectories = true
+        panel.message = L10n.string(.exportSavePanelMessage)
+        panel.directoryURL = sourceURL.deletingLastPathComponent()
+        panel.nameFieldStringValue = "\(sourceURL.deletingPathExtension().lastPathComponent).\(options.format.fileExtension)"
+        if let type = UTType(options.format.utTypeIdentifier) {
+            panel.allowedContentTypes = [type]
+        }
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK, let destination = panel.url else { return }
+            self?.performExport(sourceURL: sourceURL, destinationURL: destination, options: options)
+        }
+    }
+
+    private func performExport(sourceURL: URL, destinationURL: URL, options: ExportOptions) {
+        status.stringValue = L10n.format(.statusExportingFileFormat, destinationURL.lastPathComponent)
+        let existingFullRes = (canvas.copyableImage?.width == Int(currentOriginalSize.width)
+            && canvas.copyableImage?.height == Int(currentOriginalSize.height))
+            ? canvas.copyableImage : nil
+        queue.addOperation { [weak self] in
+            let result = autoreleasepool {
+                Result<Int, Error> {
+                    let sourceImage: CGImage
+                    if let existingFullRes {
+                        sourceImage = existingFullRes
+                    } else {
+                        sourceImage = try ImageDecoder.decode(sourceURL, maximumDimension: nil).image
+                    }
+                    return try ImageExporter.export(image: sourceImage, to: destinationURL, options: options)
+                }
+            }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                switch result {
+                case .success:
+                    self.showTransientStatus(L10n.format(.statusExportedFileFormat, destinationURL.lastPathComponent))
+                case .failure(let error):
+                    let message = L10n.format(.statusExportFailedFormat, error.localizedDescription)
+                    self.showTransientStatus(message, duration: 3.5)
+                    if let window = self.window {
+                        let alert = NSAlert()
+                        alert.alertStyle = .warning
+                        alert.messageText = message
+                        alert.beginSheetModal(for: window)
+                    }
+                }
+            }
+        }
+    }
+
+    @objc func printPhoto() {
+        guard let url = index?.current, let window, canvas.displayImage != nil else { return }
+        let requestGen = generation
+        let existingFullRes = (canvas.copyableImage?.width == Int(currentOriginalSize.width)
+            && canvas.copyableImage?.height == Int(currentOriginalSize.height))
+            ? canvas.copyableImage : nil
+        status.stringValue = L10n.string(.statusPreparingPrint)
+        queue.addOperation { [weak self] in
+            let result = autoreleasepool {
+                Result<CGImage, Error> {
+                    let sourceImage: CGImage
+                    if let existingFullRes {
+                        sourceImage = existingFullRes
+                    } else {
+                        sourceImage = try ImageDecoder.decode(url, maximumDimension: nil).image
+                    }
+                    return try ImageExporter.prepareSDRImage(from: sourceImage)
+                }
+            }
+            Task { @MainActor [weak self] in
+                guard let self, self.generation == requestGen else { return }
+                self.updateZoomUI()
+                switch result {
+                case .success(let printableImage):
+                    self.runPrintPanel(for: printableImage, sourceURL: url, on: window)
+                case .failure(let error):
+                    self.showTransientStatus(L10n.format(.statusPrintFailedFormat, error.localizedDescription), duration: 3.5)
+                }
+            }
+        }
+    }
+
+    private func runPrintPanel(for image: CGImage, sourceURL: URL, on window: NSWindow) {
+        let printInfo = (NSPrintInfo.shared.copy() as? NSPrintInfo) ?? NSPrintInfo()
+        printInfo.orientation = image.width >= image.height ? .landscape : .portrait
+        printInfo.horizontalPagination = .clip
+        printInfo.verticalPagination = .clip
+        printInfo.leftMargin = 0
+        printInfo.rightMargin = 0
+        printInfo.topMargin = 0
+        printInfo.bottomMargin = 0
+        printInfo.isHorizontallyCentered = false
+        printInfo.isVerticallyCentered = false
+
+        let printView = PhotoPrintView(image: image, settings: printSettings, printInfo: printInfo)
+        let operation = NSPrintOperation(view: printView, printInfo: printInfo)
+        operation.jobTitle = sourceURL.lastPathComponent
+        operation.showsPrintPanel = true
+        operation.showsProgressPanel = true
+
+        let accessory = PrintAccessoryViewController(settings: printSettings, printView: printView)
+        let panel = operation.printPanel
+        panel.options.insert([.showsPaperSize, .showsOrientation, .showsPreview])
+        panel.options.remove(.showsScaling)
+        panel.addAccessoryController(accessory)
+        operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+    }
+
     @objc func openSettings() {
         if settingsController == nil {
             settingsController = SettingsWindowController()
@@ -677,6 +814,8 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         switch menuItem.action {
         case #selector(copyImage):
             return canvas.copyableImage != nil
+        case #selector(exportPhoto), #selector(printPhoto):
+            return index?.current != nil && canvas.displayImage != nil
         case #selector(revealInFinder):
             return index?.current != nil
         case #selector(toggleInfoOverlay):

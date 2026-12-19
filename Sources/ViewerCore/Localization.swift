@@ -94,6 +94,8 @@ public enum L10n {
         case menuQuit
         case menuFile
         case menuOpenPhoto
+        case menuExport
+        case menuPrint
         case menuRevealInFinder
         case menuCloseWindow
         case menuEdit
@@ -152,6 +154,8 @@ public enum L10n {
         // Toolbar & Status
         case statusNoPhotoSelected
         case toolbarOpenPhotoTooltip
+        case toolbarExportTooltip
+        case toolbarPrintTooltip
         case toolbarRevealInFinderTooltip
         case toolbarPreviousPhotoTooltip
         case toolbarNextPhotoTooltip
@@ -187,6 +191,37 @@ public enum L10n {
         case errorCannotCreateBitmap
         case errorCannotAllocateDisplayBitmap
         case errorCannotResizeImage
+        case errorExportFailed
+
+        // Export Sheet
+        case exportTitle
+        case exportFormatLabel
+        case exportQualityLabel
+        case exportLosslessLabel
+        case exportBitDepthLabel
+        case exportBitDepth8
+        case exportBitDepth16
+        case exportSizeLabel
+        case exportSizeOriginalFormat
+        case exportSizeMaxEdgeFormat
+        case exportCancelButton
+        case exportActionButton
+        case exportSavePanelMessage
+        case statusExportingFileFormat
+        case statusExportedFileFormat
+        case statusExportFailedFormat
+
+        // Print
+        case printTitle
+        case printScalingLabel
+        case printScaleFitToPage
+        case printScaleFillPage
+        case printScaleActualSize
+        case printScaleCustom
+        case printCustomPercentLabel
+        case printCenterOnPage
+        case statusPreparingPrint
+        case statusPrintFailedFormat
     }
 
     public static func string(_ key: Key, language: AppLanguage = currentLanguage) -> String {
@@ -253,6 +288,8 @@ public enum L10n {
             .menuQuit: "Quit Clearpane",
             .menuFile: "File",
             .menuOpenPhoto: "Open Photo…",
+            .menuExport: "Export…",
+            .menuPrint: "Print…",
             .menuRevealInFinder: "Reveal in Finder",
             .menuCloseWindow: "Close Window",
             .menuEdit: "Edit",
@@ -308,6 +345,8 @@ public enum L10n {
 
             .statusNoPhotoSelected: "No photo selected",
             .toolbarOpenPhotoTooltip: "Open photo (⌘O)",
+            .toolbarExportTooltip: "Export photo (⇧⌘E)",
+            .toolbarPrintTooltip: "Print photo (⌘P)",
             .toolbarRevealInFinderTooltip: "Reveal in Finder (⇧⌘R)",
             .toolbarPreviousPhotoTooltip: "Previous photo (←)",
             .toolbarNextPhotoTooltip: "Next photo (→)",
@@ -326,7 +365,7 @@ public enum L10n {
 
             .canvasEmptyMessage: "Open a photo to explore its folder\nJPEG · PNG · WebP · AVIF",
             .canvasAccessibilityLabel: "Photo viewer",
-            .canvasTooltip: "Click: 100% / fit · Drag when zoomed: pan · Esc: fit · Double click: full screen",
+            .canvasTooltip: "Click: 100% / fit · Scroll / drag when zoomed: pan · Esc: fit · Double click: full screen",
 
             .zoomOutTooltip: "Zoom Out (⌘-)",
             .zoomInTooltip: "Zoom In (⌘+)",
@@ -339,7 +378,36 @@ public enum L10n {
             .errorFileEmptyOrTooLarge: "File is empty or exceeds 128 MiB.",
             .errorCannotCreateBitmap: "Cannot create the image bitmap.",
             .errorCannotAllocateDisplayBitmap: "Cannot allocate the display bitmap.",
-            .errorCannotResizeImage: "Cannot resize the image."
+            .errorCannotResizeImage: "Cannot resize the image.",
+            .errorExportFailed: "Could not encode the image for export.",
+
+            .exportTitle: "Export Photo",
+            .exportFormatLabel: "Format:",
+            .exportQualityLabel: "Quality:",
+            .exportLosslessLabel: "Lossless",
+            .exportBitDepthLabel: "Bit depth:",
+            .exportBitDepth8: "8-bit",
+            .exportBitDepth16: "16-bit",
+            .exportSizeLabel: "Size:",
+            .exportSizeOriginalFormat: "Original (%d × %d px)",
+            .exportSizeMaxEdgeFormat: "Max %d px",
+            .exportCancelButton: "Cancel",
+            .exportActionButton: "Export…",
+            .exportSavePanelMessage: "Choose a location and filename for the exported photo.",
+            .statusExportingFileFormat: "Exporting %@…",
+            .statusExportedFileFormat: "Exported %@",
+            .statusExportFailedFormat: "Export failed: %@",
+
+            .printTitle: "Clearpane Print Options",
+            .printScalingLabel: "Scaling:",
+            .printScaleFitToPage: "Fit to Page",
+            .printScaleFillPage: "Fill Page",
+            .printScaleActualSize: "100% (Actual Size)",
+            .printScaleCustom: "Custom Scale",
+            .printCustomPercentLabel: "Scale:",
+            .printCenterOnPage: "Center on page",
+            .statusPreparingPrint: "Preparing photo for printing…",
+            .statusPrintFailedFormat: "Cannot print photo: %@"
         ],
         .de: [
             .menuAbout: "Über Clearpane",
@@ -347,6 +415,8 @@ public enum L10n {
             .menuQuit: "Clearpane beenden",
             .menuFile: "Ablage",
             .menuOpenPhoto: "Foto öffnen…",
+            .menuExport: "Exportieren…",
+            .menuPrint: "Drucken…",
             .menuRevealInFinder: "Im Finder zeigen",
             .menuCloseWindow: "Fenster schließen",
             .menuEdit: "Bearbeiten",
@@ -402,6 +472,8 @@ public enum L10n {
 
             .statusNoPhotoSelected: "Kein Foto ausgewählt",
             .toolbarOpenPhotoTooltip: "Foto öffnen (⌘O)",
+            .toolbarExportTooltip: "Foto exportieren (⇧⌘E)",
+            .toolbarPrintTooltip: "Foto drucken (⌘P)",
             .toolbarRevealInFinderTooltip: "Im Finder zeigen (⇧⌘R)",
             .toolbarPreviousPhotoTooltip: "Vorheriges Foto (←)",
             .toolbarNextPhotoTooltip: "Nächstes Foto (→)",
@@ -420,7 +492,7 @@ public enum L10n {
 
             .canvasEmptyMessage: "Öffnen Sie ein Foto, um den Ordner zu erkunden\nJPEG · PNG · WebP · AVIF",
             .canvasAccessibilityLabel: "Fotobetrachter",
-            .canvasTooltip: "Klick: 100% / Anpassen · Ziehen im Zoom: Schwenken · Esc: Anpassen · Doppelklick: Vollbild",
+            .canvasTooltip: "Klick: 100% / Anpassen · Scrollen / Ziehen im Zoom: Schwenken · Esc: Anpassen · Doppelklick: Vollbild",
 
             .zoomOutTooltip: "Verkleinern (⌘-)",
             .zoomInTooltip: "Vergrößern (⌘+)",
@@ -433,7 +505,36 @@ public enum L10n {
             .errorFileEmptyOrTooLarge: "Datei ist leer oder überschreitet 128 MiB.",
             .errorCannotCreateBitmap: "Bild-Bitmap kann nicht erstellt werden.",
             .errorCannotAllocateDisplayBitmap: "Anzeige-Bitmap kann nicht zugewiesen werden.",
-            .errorCannotResizeImage: "Bildgröße kann nicht geändert werden."
+            .errorCannotResizeImage: "Bildgröße kann nicht geändert werden.",
+            .errorExportFailed: "Bild konnte für den Export nicht kodiert werden.",
+
+            .exportTitle: "Foto exportieren",
+            .exportFormatLabel: "Dateiformat:",
+            .exportQualityLabel: "Qualität:",
+            .exportLosslessLabel: "Verlustfrei",
+            .exportBitDepthLabel: "Farbtiefe:",
+            .exportBitDepth8: "8 Bit",
+            .exportBitDepth16: "16 Bit",
+            .exportSizeLabel: "Größe:",
+            .exportSizeOriginalFormat: "Originalgröße (%d × %d px)",
+            .exportSizeMaxEdgeFormat: "Max. %d px",
+            .exportCancelButton: "Abbrechen",
+            .exportActionButton: "Exportieren…",
+            .exportSavePanelMessage: "Wählen Sie Speicherort und Dateinamen für das exportierte Foto.",
+            .statusExportingFileFormat: "%@ wird exportiert…",
+            .statusExportedFileFormat: "%@ exportiert",
+            .statusExportFailedFormat: "Export fehlgeschlagen: %@",
+
+            .printTitle: "Clearpane-Druckoptionen",
+            .printScalingLabel: "Skalierung:",
+            .printScaleFitToPage: "An Seite anpassen",
+            .printScaleFillPage: "Seite füllen",
+            .printScaleActualSize: "100% (Originalgröße)",
+            .printScaleCustom: "Benutzerdefiniert",
+            .printCustomPercentLabel: "Maßstab:",
+            .printCenterOnPage: "Auf Seite zentrieren",
+            .statusPreparingPrint: "Foto wird zum Drucken vorbereitet…",
+            .statusPrintFailedFormat: "Foto kann nicht gedruckt werden: %@"
         ],
         .fr: [
             .menuAbout: "À propos de Clearpane",
@@ -441,6 +542,8 @@ public enum L10n {
             .menuQuit: "Quitter Clearpane",
             .menuFile: "Fichier",
             .menuOpenPhoto: "Ouvrir une photo…",
+            .menuExport: "Exporter…",
+            .menuPrint: "Imprimer…",
             .menuRevealInFinder: "Afficher dans le Finder",
             .menuCloseWindow: "Fermer la fenêtre",
             .menuEdit: "Édition",
@@ -496,6 +599,8 @@ public enum L10n {
 
             .statusNoPhotoSelected: "Aucune photo sélectionnée",
             .toolbarOpenPhotoTooltip: "Ouvrir une photo (⌘O)",
+            .toolbarExportTooltip: "Exporter la photo (⇧⌘E)",
+            .toolbarPrintTooltip: "Imprimer la photo (⌘P)",
             .toolbarRevealInFinderTooltip: "Afficher dans le Finder (⇧⌘R)",
             .toolbarPreviousPhotoTooltip: "Photo précédente (←)",
             .toolbarNextPhotoTooltip: "Photo suivante (→)",
@@ -514,7 +619,7 @@ public enum L10n {
 
             .canvasEmptyMessage: "Ouvrez une photo pour explorer son dossier\nJPEG · PNG · WebP · AVIF",
             .canvasAccessibilityLabel: "Visionneuse de photos",
-            .canvasTooltip: "Clic : 100% / ajuster · Glisser si zoomé : déplacer · Échap : ajuster · Double-clic : plein écran",
+            .canvasTooltip: "Clic : 100% / ajuster · Défiler / glisser si zoomé : déplacer · Échap : ajuster · Double-clic : plein écran",
 
             .zoomOutTooltip: "Zoom arrière (⌘-)",
             .zoomInTooltip: "Zoom avant (⌘+)",
@@ -527,7 +632,36 @@ public enum L10n {
             .errorFileEmptyOrTooLarge: "Le fichier est vide ou dépasse 128 Mio.",
             .errorCannotCreateBitmap: "Impossible de créer le bitmap de l’image.",
             .errorCannotAllocateDisplayBitmap: "Impossible d’allouer le bitmap d’affichage.",
-            .errorCannotResizeImage: "Impossible de redimensionner l’image."
+            .errorCannotResizeImage: "Impossible de redimensionner l’image.",
+            .errorExportFailed: "Impossible d’encoder l’image pour l’export.",
+
+            .exportTitle: "Exporter la photo",
+            .exportFormatLabel: "Format :",
+            .exportQualityLabel: "Qualité :",
+            .exportLosslessLabel: "Sans perte",
+            .exportBitDepthLabel: "Profondeur :",
+            .exportBitDepth8: "8 bits",
+            .exportBitDepth16: "16 bits",
+            .exportSizeLabel: "Taille :",
+            .exportSizeOriginalFormat: "Originale (%d × %d px)",
+            .exportSizeMaxEdgeFormat: "Max. %d px",
+            .exportCancelButton: "Annuler",
+            .exportActionButton: "Exporter…",
+            .exportSavePanelMessage: "Choisissez un emplacement et un nom pour la photo exportée.",
+            .statusExportingFileFormat: "Export de %@…",
+            .statusExportedFileFormat: "%@ exporté",
+            .statusExportFailedFormat: "Échec de l’export : %@",
+
+            .printTitle: "Options d’impression Clearpane",
+            .printScalingLabel: "Mise à l’échelle :",
+            .printScaleFitToPage: "Adapter à la page",
+            .printScaleFillPage: "Remplir la page",
+            .printScaleActualSize: "100% (Taille réelle)",
+            .printScaleCustom: "Échelle personnalisée",
+            .printCustomPercentLabel: "Échelle :",
+            .printCenterOnPage: "Centrer sur la page",
+            .statusPreparingPrint: "Préparation de la photo pour l’impression…",
+            .statusPrintFailedFormat: "Impossible d’imprimer la photo : %@"
         ],
         .es: [
             .menuAbout: "Acerca de Clearpane",
@@ -535,6 +669,8 @@ public enum L10n {
             .menuQuit: "Salir de Clearpane",
             .menuFile: "Archivo",
             .menuOpenPhoto: "Abrir foto…",
+            .menuExport: "Exportar…",
+            .menuPrint: "Imprimir…",
             .menuRevealInFinder: "Mostrar en el Finder",
             .menuCloseWindow: "Cerrar ventana",
             .menuEdit: "Edición",
@@ -590,6 +726,8 @@ public enum L10n {
 
             .statusNoPhotoSelected: "Ninguna foto seleccionada",
             .toolbarOpenPhotoTooltip: "Abrir foto (⌘O)",
+            .toolbarExportTooltip: "Exportar foto (⇧⌘E)",
+            .toolbarPrintTooltip: "Imprimir foto (⌘P)",
             .toolbarRevealInFinderTooltip: "Mostrar en el Finder (⇧⌘R)",
             .toolbarPreviousPhotoTooltip: "Foto anterior (←)",
             .toolbarNextPhotoTooltip: "Foto siguiente (→)",
@@ -608,7 +746,7 @@ public enum L10n {
 
             .canvasEmptyMessage: "Abre una foto para explorar su carpeta\nJPEG · PNG · WebP · AVIF",
             .canvasAccessibilityLabel: "Visor de fotos",
-            .canvasTooltip: "Clic: 100% / ajustar · Arrastrar con zoom: mover · Esc: ajustar · Doble clic: pantalla completa",
+            .canvasTooltip: "Clic: 100% / ajustar · Desplazar / arrastrar con zoom: mover · Esc: ajustar · Doble clic: pantalla completa",
 
             .zoomOutTooltip: "Alejar (⌘-)",
             .zoomInTooltip: "Acercar (⌘+)",
@@ -621,7 +759,36 @@ public enum L10n {
             .errorFileEmptyOrTooLarge: "El archivo está vacío o supera los 128 MiB.",
             .errorCannotCreateBitmap: "No se puede crear el mapa de bits de la imagen.",
             .errorCannotAllocateDisplayBitmap: "No se puede asignar el mapa de bits de visualización.",
-            .errorCannotResizeImage: "No se puede cambiar el tamaño de la imagen."
+            .errorCannotResizeImage: "No se puede cambiar el tamaño de la imagen.",
+            .errorExportFailed: "No se pudo codificar la imagen para exportar.",
+
+            .exportTitle: "Exportar foto",
+            .exportFormatLabel: "Formato:",
+            .exportQualityLabel: "Calidad:",
+            .exportLosslessLabel: "Sin pérdida",
+            .exportBitDepthLabel: "Profundidad:",
+            .exportBitDepth8: "8 bits",
+            .exportBitDepth16: "16 bits",
+            .exportSizeLabel: "Tamaño:",
+            .exportSizeOriginalFormat: "Tamaño original (%d × %d px)",
+            .exportSizeMaxEdgeFormat: "Máx. %d px",
+            .exportCancelButton: "Cancelar",
+            .exportActionButton: "Exportar…",
+            .exportSavePanelMessage: "Elige una ubicación y un nombre para la foto exportada.",
+            .statusExportingFileFormat: "Exportando %@…",
+            .statusExportedFileFormat: "%@ exportado",
+            .statusExportFailedFormat: "Error al exportar: %@",
+
+            .printTitle: "Opciones de impresión de Clearpane",
+            .printScalingLabel: "Escala:",
+            .printScaleFitToPage: "Ajustar a la página",
+            .printScaleFillPage: "Rellenar la página",
+            .printScaleActualSize: "100% (Tamaño real)",
+            .printScaleCustom: "Escala personalizada",
+            .printCustomPercentLabel: "Escala:",
+            .printCenterOnPage: "Centrar en la página",
+            .statusPreparingPrint: "Preparando la foto para imprimir…",
+            .statusPrintFailedFormat: "No se puede imprimir la foto: %@"
         ],
         .pl: [
             .menuAbout: "O programie Clearpane",
@@ -629,6 +796,8 @@ public enum L10n {
             .menuQuit: "Zakończ Clearpane",
             .menuFile: "Plik",
             .menuOpenPhoto: "Otwórz zdjęcie…",
+            .menuExport: "Eksportuj…",
+            .menuPrint: "Drukuj…",
             .menuRevealInFinder: "Pokaż w Finderze",
             .menuCloseWindow: "Zamknij okno",
             .menuEdit: "Edycja",
@@ -684,6 +853,8 @@ public enum L10n {
 
             .statusNoPhotoSelected: "Nie wybrano zdjęcia",
             .toolbarOpenPhotoTooltip: "Otwórz zdjęcie (⌘O)",
+            .toolbarExportTooltip: "Eksportuj zdjęcie (⇧⌘E)",
+            .toolbarPrintTooltip: "Drukuj zdjęcie (⌘P)",
             .toolbarRevealInFinderTooltip: "Pokaż w Finderze (⇧⌘R)",
             .toolbarPreviousPhotoTooltip: "Poprzednie zdjęcie (←)",
             .toolbarNextPhotoTooltip: "Następne zdjęcie (→)",
@@ -702,7 +873,7 @@ public enum L10n {
 
             .canvasEmptyMessage: "Otwórz zdjęcie, aby przeglądać jego folder\nJPEG · PNG · WebP · AVIF",
             .canvasAccessibilityLabel: "Przeglądarka zdjęć",
-            .canvasTooltip: "Klik: 100% / dopasuj · Przeciągnij w powiększeniu: przesuń · Esc: dopasuj · Podwójne kliknięcie: pełny ekran",
+            .canvasTooltip: "Klik: 100% / dopasuj · Przewiń / przeciągnij w powiększeniu: przesuń · Esc: dopasuj · Podwójne kliknięcie: pełny ekran",
 
             .zoomOutTooltip: "Pomniejsz (⌘-)",
             .zoomInTooltip: "Powiększ (⌘+)",
@@ -715,7 +886,36 @@ public enum L10n {
             .errorFileEmptyOrTooLarge: "Plik jest pusty lub przekracza 128 MiB.",
             .errorCannotCreateBitmap: "Nie można utworzyć mapy bitowej obrazu.",
             .errorCannotAllocateDisplayBitmap: "Nie można przydzielić mapy bitowej ekranu.",
-            .errorCannotResizeImage: "Nie można zmienić rozmiaru obrazu."
+            .errorCannotResizeImage: "Nie można zmienić rozmiaru obrazu.",
+            .errorExportFailed: "Nie udało się zakodować obrazu do eksportu.",
+
+            .exportTitle: "Eksportuj zdjęcie",
+            .exportFormatLabel: "Format pliku:",
+            .exportQualityLabel: "Jakość:",
+            .exportLosslessLabel: "Bezstratnie",
+            .exportBitDepthLabel: "Głębia bitowa:",
+            .exportBitDepth8: "8-bitowy",
+            .exportBitDepth16: "16-bitowy",
+            .exportSizeLabel: "Rozmiar:",
+            .exportSizeOriginalFormat: "Oryginalny (%d × %d px)",
+            .exportSizeMaxEdgeFormat: "Maks. %d px",
+            .exportCancelButton: "Anuluj",
+            .exportActionButton: "Eksportuj…",
+            .exportSavePanelMessage: "Wybierz lokalizację i nazwę dla eksportowanego zdjęcia.",
+            .statusExportingFileFormat: "Eksportowanie %@…",
+            .statusExportedFileFormat: "Wyeksportowano %@",
+            .statusExportFailedFormat: "Błąd eksportu: %@",
+
+            .printTitle: "Opcje drukowania Clearpane",
+            .printScalingLabel: "Skalowanie:",
+            .printScaleFitToPage: "Dopasuj do strony",
+            .printScaleFillPage: "Wypełnij stronę",
+            .printScaleActualSize: "100% (Rzeczywisty rozmiar)",
+            .printScaleCustom: "Skala niestandardowa",
+            .printCustomPercentLabel: "Skala:",
+            .printCenterOnPage: "Wyśrodkuj na stronie",
+            .statusPreparingPrint: "Przygotowywanie zdjęcia do druku…",
+            .statusPrintFailedFormat: "Nie można wydrukować zdjęcia: %@"
         ],
         .lt: [
             .menuAbout: "Apie „Clearpane“",
@@ -723,6 +923,8 @@ public enum L10n {
             .menuQuit: "Išjungti „Clearpane“",
             .menuFile: "Failas",
             .menuOpenPhoto: "Atidaryti nuotrauką…",
+            .menuExport: "Eksportuoti…",
+            .menuPrint: "Spausdinti…",
             .menuRevealInFinder: "Rodyti „Finder“",
             .menuCloseWindow: "Uždaryti langą",
             .menuEdit: "Redaguoti",
@@ -778,6 +980,8 @@ public enum L10n {
 
             .statusNoPhotoSelected: "Nuotrauka nepasirinkta",
             .toolbarOpenPhotoTooltip: "Atidaryti nuotrauką (⌘O)",
+            .toolbarExportTooltip: "Eksportuoti nuotrauką (⇧⌘E)",
+            .toolbarPrintTooltip: "Spausdinti nuotrauką (⌘P)",
             .toolbarRevealInFinderTooltip: "Rodyti „Finder“ (⇧⌘R)",
             .toolbarPreviousPhotoTooltip: "Ankstesnė nuotrauka (←)",
             .toolbarNextPhotoTooltip: "Kita nuotrauka (→)",
@@ -796,7 +1000,7 @@ public enum L10n {
 
             .canvasEmptyMessage: "Atidarykite nuotrauką, kad naršytumėte jos aplanką\nJPEG · PNG · WebP · AVIF",
             .canvasAccessibilityLabel: "Nuotraukų peržiūros programa",
-            .canvasTooltip: "Paspaudimas: 100% / pritaikyti · Vilkimas priartinus: slinkti · Esc: pritaikyti · Dukart spustelėti: visas ekranas",
+            .canvasTooltip: "Paspaudimas: 100% / pritaikyti · Slinkimas / vilkimas priartinus: judėti · Esc: pritaikyti · Dukart spustelėti: visas ekranas",
 
             .zoomOutTooltip: "Atitolinti (⌘-)",
             .zoomInTooltip: "Priartinti (⌘+)",
@@ -809,7 +1013,36 @@ public enum L10n {
             .errorFileEmptyOrTooLarge: "Failas tuščias arba viršija 128 MiB.",
             .errorCannotCreateBitmap: "Nepavyko sukurti vaizdo rastrinio žemėlapio.",
             .errorCannotAllocateDisplayBitmap: "Nepavyko skirti atvaizdavimo rastrinio žemėlapio.",
-            .errorCannotResizeImage: "Nepavyko pakeisti vaizdo dydžio."
+            .errorCannotResizeImage: "Nepavyko pakeisti vaizdo dydžio.",
+            .errorExportFailed: "Nepavyko užkoduoti vaizdo eksportui.",
+
+            .exportTitle: "Eksportuoti nuotrauką",
+            .exportFormatLabel: "Formatas:",
+            .exportQualityLabel: "Kokybė:",
+            .exportLosslessLabel: "Be nuostolių",
+            .exportBitDepthLabel: "Bitų gylis:",
+            .exportBitDepth8: "8 bitų",
+            .exportBitDepth16: "16 bitų",
+            .exportSizeLabel: "Dydis:",
+            .exportSizeOriginalFormat: "Originalus (%d × %d px)",
+            .exportSizeMaxEdgeFormat: "Maks. %d px",
+            .exportCancelButton: "Atšaukti",
+            .exportActionButton: "Eksportuoti…",
+            .exportSavePanelMessage: "Pasirinkite vietą ir pavadinimą eksportuojamai nuotraukai.",
+            .statusExportingFileFormat: "Eksportuojama %@…",
+            .statusExportedFileFormat: "Eksportuota %@",
+            .statusExportFailedFormat: "Eksportuoti nepavyko: %@",
+
+            .printTitle: "„Clearpane“ spausdinimo parinktys",
+            .printScalingLabel: "Mastelis:",
+            .printScaleFitToPage: "Pritaikyti prie puslapio",
+            .printScaleFillPage: "Užpildyti puslapį",
+            .printScaleActualSize: "100% (Tikrasis dydis)",
+            .printScaleCustom: "Pasirinktinis mastelis",
+            .printCustomPercentLabel: "Mastelis:",
+            .printCenterOnPage: "Centruoti puslapyje",
+            .statusPreparingPrint: "Ruošiama nuotrauka spausdinimui…",
+            .statusPrintFailedFormat: "Nepavyko atspausdinti nuotraukos: %@"
         ],
         .nl: [
             .menuAbout: "Over Clearpane",
@@ -817,6 +1050,8 @@ public enum L10n {
             .menuQuit: "Stop Clearpane",
             .menuFile: "Archief",
             .menuOpenPhoto: "Open foto…",
+            .menuExport: "Exporteer…",
+            .menuPrint: "Druk af…",
             .menuRevealInFinder: "Toon in Finder",
             .menuCloseWindow: "Sluit venster",
             .menuEdit: "Wijzig",
@@ -872,6 +1107,8 @@ public enum L10n {
 
             .statusNoPhotoSelected: "Geen foto geselecteerd",
             .toolbarOpenPhotoTooltip: "Open foto (⌘O)",
+            .toolbarExportTooltip: "Exporteer foto (⇧⌘E)",
+            .toolbarPrintTooltip: "Druk foto af (⌘P)",
             .toolbarRevealInFinderTooltip: "Toon in Finder (⇧⌘R)",
             .toolbarPreviousPhotoTooltip: "Vorige foto (←)",
             .toolbarNextPhotoTooltip: "Volgende foto (→)",
@@ -890,7 +1127,7 @@ public enum L10n {
 
             .canvasEmptyMessage: "Open een foto om de map te verkennen\nJPEG · PNG · WebP · AVIF",
             .canvasAccessibilityLabel: "Fotoviewer",
-            .canvasTooltip: "Klik: 100% / aanpassen · Slepen bij zoom: pannen · Esc: aanpassen · Dubbelklik: volledig scherm",
+            .canvasTooltip: "Klik: 100% / aanpassen · Scrollen / slepen bij zoom: pannen · Esc: aanpassen · Dubbelklik: volledig scherm",
 
             .zoomOutTooltip: "Zoom uit (⌘-)",
             .zoomInTooltip: "Zoom in (⌘+)",
@@ -903,7 +1140,36 @@ public enum L10n {
             .errorFileEmptyOrTooLarge: "Bestand is leeg of groter dan 128 MiB.",
             .errorCannotCreateBitmap: "Kan de afbeeldingsbitmap niet maken.",
             .errorCannotAllocateDisplayBitmap: "Kan de weergavebitmap niet toewijzen.",
-            .errorCannotResizeImage: "Kan de afbeeldingsgrootte niet wijzigen."
+            .errorCannotResizeImage: "Kan de afbeeldingsgrootte niet wijzigen.",
+            .errorExportFailed: "Kan de afbeelding niet coderen voor export.",
+
+            .exportTitle: "Foto exporteren",
+            .exportFormatLabel: "Formaat:",
+            .exportQualityLabel: "Kwaliteit:",
+            .exportLosslessLabel: "Verliesvrij",
+            .exportBitDepthLabel: "Bitdiepte:",
+            .exportBitDepth8: "8-bits",
+            .exportBitDepth16: "16-bits",
+            .exportSizeLabel: "Grootte:",
+            .exportSizeOriginalFormat: "Origineel (%d × %d px)",
+            .exportSizeMaxEdgeFormat: "Max. %d px",
+            .exportCancelButton: "Annuleer",
+            .exportActionButton: "Exporteer…",
+            .exportSavePanelMessage: "Kies een locatie en bestandsnaam voor de geëxporteerde foto.",
+            .statusExportingFileFormat: "%@ exporteren…",
+            .statusExportedFileFormat: "%@ geëxporteerd",
+            .statusExportFailedFormat: "Exporteren mislukt: %@",
+
+            .printTitle: "Clearpane-afdrukopties",
+            .printScalingLabel: "Schaling:",
+            .printScaleFitToPage: "Aanpassen aan pagina",
+            .printScaleFillPage: "Pagina vullen",
+            .printScaleActualSize: "100% (Werkelijke grootte)",
+            .printScaleCustom: "Aangepaste schaal",
+            .printCustomPercentLabel: "Schaal:",
+            .printCenterOnPage: "Centreren op pagina",
+            .statusPreparingPrint: "Foto voorbereiden om af te drukken…",
+            .statusPrintFailedFormat: "Kan foto niet afdrukken: %@"
         ],
         .ua: [
             .menuAbout: "Про Clearpane",
@@ -911,6 +1177,8 @@ public enum L10n {
             .menuQuit: "Вийти з Clearpane",
             .menuFile: "Файл",
             .menuOpenPhoto: "Відкрити фото…",
+            .menuExport: "Експортувати…",
+            .menuPrint: "Друкувати…",
             .menuRevealInFinder: "Показати у Finder",
             .menuCloseWindow: "Закрити вікно",
             .menuEdit: "Редагування",
@@ -966,6 +1234,8 @@ public enum L10n {
 
             .statusNoPhotoSelected: "Фото не вибрано",
             .toolbarOpenPhotoTooltip: "Відкрити фото (⌘O)",
+            .toolbarExportTooltip: "Експортувати фото (⇧⌘E)",
+            .toolbarPrintTooltip: "Друкувати фото (⌘P)",
             .toolbarRevealInFinderTooltip: "Показати у Finder (⇧⌘R)",
             .toolbarPreviousPhotoTooltip: "Попереднє фото (←)",
             .toolbarNextPhotoTooltip: "Наступне фото (→)",
@@ -984,7 +1254,7 @@ public enum L10n {
 
             .canvasEmptyMessage: "Відкрийте фото, щоб переглянути папку\nJPEG · PNG · WebP · AVIF",
             .canvasAccessibilityLabel: "Переглядач фото",
-            .canvasTooltip: "Клік: 100% / вписати · Перетягування при масштабі: панорамування · Esc: вписати · Подвійний клік: повний екран",
+            .canvasTooltip: "Клік: 100% / вписати · Прокрутка / перетягування при масштабі: панорамування · Esc: вписати · Подвійний клік: повний екран",
 
             .zoomOutTooltip: "Зменшити (⌘-)",
             .zoomInTooltip: "Збільшити (⌘+)",
@@ -997,7 +1267,36 @@ public enum L10n {
             .errorFileEmptyOrTooLarge: "Файл порожній або перевищує 128 МіБ.",
             .errorCannotCreateBitmap: "Не вдалося створити растрове зображення.",
             .errorCannotAllocateDisplayBitmap: "Не вдалося виділити растрове зображення для показу.",
-            .errorCannotResizeImage: "Не вдалося змінити розмір зображення."
+            .errorCannotResizeImage: "Не вдалося змінити розмір зображення.",
+            .errorExportFailed: "Не вдалося закодувати зображення для експорту.",
+
+            .exportTitle: "Експортувати фото",
+            .exportFormatLabel: "Формат:",
+            .exportQualityLabel: "Якість:",
+            .exportLosslessLabel: "Без втрат",
+            .exportBitDepthLabel: "Глибина кольору:",
+            .exportBitDepth8: "8 біт",
+            .exportBitDepth16: "16 біт",
+            .exportSizeLabel: "Розмір:",
+            .exportSizeOriginalFormat: "Оригінал (%d × %d px)",
+            .exportSizeMaxEdgeFormat: "Макс. %d px",
+            .exportCancelButton: "Скасувати",
+            .exportActionButton: "Експортувати…",
+            .exportSavePanelMessage: "Виберіть місце та назву для експортованого фото.",
+            .statusExportingFileFormat: "Експортування %@…",
+            .statusExportedFileFormat: "Експортовано %@",
+            .statusExportFailedFormat: "Помилка експорту: %@",
+
+            .printTitle: "Параметри друку Clearpane",
+            .printScalingLabel: "Масштаб:",
+            .printScaleFitToPage: "Вписати на сторінку",
+            .printScaleFillPage: "Заповнити сторінку",
+            .printScaleActualSize: "100% (Фактичний розмір)",
+            .printScaleCustom: "Власний масштаб",
+            .printCustomPercentLabel: "Масштаб:",
+            .printCenterOnPage: "Центрувати на сторінці",
+            .statusPreparingPrint: "Підготовка фото до друку…",
+            .statusPrintFailedFormat: "Не вдалося надрукувати фото: %@"
         ]
     ]
 }

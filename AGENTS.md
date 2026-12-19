@@ -6,6 +6,9 @@ A small, native Swift/AppKit still-photo viewer for macOS 15.0 and later (includ
 macOS 15.8), built for both x86_64 and arm64. Keep scope focused on opening a photo,
 browsing its folder, full screen, an optional short cross dissolve, and
 click-to-100% detail inspection with bounded mouse panning.
+Keep the toolbar lean and minimalistic: add buttons to the toolbar only when
+UX clearly requires quick one-click access. Otherwise, place actions in the
+menu bar (with keyboard shortcuts) only.
 
 ## Rendering and performance
 

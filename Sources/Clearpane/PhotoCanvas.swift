@@ -297,33 +297,52 @@ final class PhotoCanvas: NSView {
         }
     }
     override func scrollWheel(with event: NSEvent) {
-        guard event.modifierFlags.contains(.command), current != nil, !loading else {
+        guard current != nil, !loading else {
             super.scrollWheel(with: event)
             return
         }
-        let point = convert(event.locationInWindow, from: nil)
-        let dy = event.isDirectionInvertedFromDevice ? -event.scrollingDeltaY : event.scrollingDeltaY
-        guard abs(dy) > 0.0001 else { return }
 
-        let factor: CGFloat
-        if event.hasPreciseScrollingDeltas {
-            factor = CGFloat(min(1.18, max(0.85, exp(Double(dy) * 0.01))))
-        } else {
-            factor = CGFloat(pow(1.15, max(-3.0, min(3.0, Double(dy)))))
-        }
+        // Command + scroll zooms at cursor.
+        if event.modifierFlags.contains(.command) {
+            let point = convert(event.locationInWindow, from: nil)
+            let dy = event.isDirectionInvertedFromDevice ? -event.scrollingDeltaY : event.scrollingDeltaY
+            guard abs(dy) > 0.0001 else { return }
 
-        let wasZoomed = viewport.isZoomed
-        let baseScale = wasZoomed ? viewport.zoomScale : viewport.fitZoomScale
-        let targetScale = baseScale * factor
-        if dy < 0 && viewport.fitZoomScale < 1.0 && targetScale <= viewport.fitZoomScale * 1.01 {
-            resetZoom()
+            let factor: CGFloat
+            if event.hasPreciseScrollingDeltas {
+                factor = CGFloat(min(1.18, max(0.85, exp(Double(dy) * 0.01))))
+            } else {
+                factor = CGFloat(pow(1.15, max(-3.0, min(3.0, Double(dy)))))
+            }
+
+            let wasZoomed = viewport.isZoomed
+            let baseScale = wasZoomed ? viewport.zoomScale : viewport.fitZoomScale
+            let targetScale = baseScale * factor
+            if dy < 0 && viewport.fitZoomScale < 1.0 && targetScale <= viewport.fitZoomScale * 1.01 {
+                resetZoom()
+                return
+            }
+
+            stopAnimation()
+            viewport.zoom(at: point, scale: targetScale)
+            if !wasZoomed { onZoomChanged?(true) } else { onViewportChanged?() }
+            window?.invalidateCursorRects(for: self)
+            needsDisplay = true
             return
         }
 
-        stopAnimation()
-        viewport.zoom(at: point, scale: targetScale)
-        if !wasZoomed { onZoomChanged?(true) } else { onViewportChanged?() }
-        window?.invalidateCursorRects(for: self)
+        // Normal scroll pans in all directions when zoomed.
+        guard viewport.isZoomed else {
+            super.scrollWheel(with: event)
+            return
+        }
+        let scale: CGFloat = event.hasPreciseScrollingDeltas ? 1.0 : 12.0
+        let dx = event.scrollingDeltaX * scale
+        let dy = event.scrollingDeltaY * scale
+        guard abs(dx) > 0.0001 || abs(dy) > 0.0001 else { return }
+        // In a non-flipped NSView, +Y points up while scrollingDeltaY is positive when dragging content down.
+        viewport.pan(by: CGSize(width: dx, height: -dy))
+        onViewportChanged?()
         needsDisplay = true
     }
     override func menu(for event: NSEvent) -> NSMenu? {
