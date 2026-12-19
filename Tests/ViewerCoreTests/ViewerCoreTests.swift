@@ -439,6 +439,15 @@ struct ViewerCoreTests {
         let plainPNG = try ImageDecoder.decode(fixture("sample.png"))
         try expectEqual(plainPNG.metadata.lines(for: [.camera, .lens, .exposure]), ["sample.png", "16 × 12"])
         try expectEqual(plainPNG.metadata.lines(for: [.none, .none, .none]), [])
+
+        // AVIF stores a TIFF payload in a container item without a JPEG EXIF prefix.
+        let decodedAVIF = try ImageDecoder.decode(fixture("exif.avif"))
+        try expectEqual(
+            decodedAVIF.metadata.lines(for: [.camera, .lens, .exposure]),
+            ["Nikon Z6 II", "50mm test lens", "1/250 s · ISO 400"]
+        )
+        let plainAVIF = try ImageDecoder.decode(fixture("sample.avif"))
+        try expectEqual(plainAVIF.metadata.exposureSummary, nil)
     }
 
     func testCursorAnchoredIncrementalZoom() throws {

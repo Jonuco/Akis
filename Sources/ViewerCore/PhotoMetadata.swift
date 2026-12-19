@@ -1,3 +1,4 @@
+import CImageDecoder
 import Foundation
 
 public enum OverlayField: String, CaseIterable, Sendable {
@@ -141,10 +142,15 @@ public struct PhotoMetadata: Sendable, Equatable {
                 return ParsedExif()
             }
             let bytes = UnsafeBufferPointer(start: base, count: rawBuffer.count)
-            guard let tiffSlice = locateTIFFPayload(in: bytes) else {
+            if let tiffSlice = locateTIFFPayload(in: bytes) {
+                return parseTIFF(tiffSlice)
+            }
+            var tiffSize = 0
+            guard let tiff = bi_copy_avif_exif(base, bytes.count, &tiffSize) else {
                 return ParsedExif()
             }
-            return parseTIFF(tiffSlice)
+            defer { bi_free(tiff) }
+            return parseTIFF(UnsafeBufferPointer(start: tiff, count: tiffSize))
         }
 
         let formattedDate = exif.dateTaken ?? fallbackDate.map { Self.formatFallbackDate($0) }
@@ -191,8 +197,7 @@ public struct PhotoMetadata: Sendable, Equatable {
         if matchesBytes(bytes, at: 0, pngSig) {
             return locatePNGExif(in: bytes)
         }
-        // AVIF / ISOBMFF: scan first 512 KiB for "Exif\0\0" followed by a valid TIFF header
-        return locateISOBMFFExif(in: bytes)
+        return nil
     }
 
     private static func locateJPEGExif(in bytes: UnsafeBufferPointer<UInt8>) -> UnsafeBufferPointer<UInt8>? {
@@ -257,23 +262,6 @@ public struct PhotoMetadata: Sendable, Equatable {
             }
             if matchesASCII(bytes, at: i + 4, "IEND") { break }
             i += 12 + chunkLen
-        }
-        return nil
-    }
-
-    private static func locateISOBMFFExif(in bytes: UnsafeBufferPointer<UInt8>) -> UnsafeBufferPointer<UInt8>? {
-        let limit = min(bytes.count, 512 * 1024)
-        guard limit >= 14 else { return nil }
-        let searchEnd = limit - 10
-        var i = 0
-        while i <= searchEnd {
-            if bytes[i] == 0x45, matchesBytes(bytes, at: i, exifPrefix) {
-                let tiffStart = i + 6
-                if isValidTIFFHeader(bytes, at: tiffStart) {
-                    return slice(bytes, from: tiffStart, length: bytes.count - tiffStart)
-                }
-            }
-            i += 1
         }
         return nil
     }

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-19
+
+### Fixed
+- Read EXIF metadata from AVIF files so the Info Overlay can display the camera, lens, shutter speed, and ISO.
+
+### Changed
+- Replaced the app icon with an eye containing a landscape.
+- Updated the README viewer and zoom screenshots to show EXIF from an original AVIF photo.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

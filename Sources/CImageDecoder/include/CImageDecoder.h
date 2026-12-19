@@ -30,5 +30,8 @@ typedef struct {
 // Decodes static JPEG, PNG, WebP, AVIF, BMP, or TGA into premultiplied RGBA pixels
 // (rows top to bottom). Caller owns pixels and icc_profile and must free them with bi_free.
 int bi_decode(const uint8_t *bytes, size_t size, BIImage *out, char *error, size_t error_size);
+// Returns a TIFF copy of the AVIF EXIF item, or NULL with tiff_size set to zero.
+// The caller owns the copy and must release it with bi_free.
+uint8_t *bi_copy_avif_exif(const uint8_t *bytes, size_t size, size_t *tiff_size);
 void bi_free(void *ptr);
 #endif

@@ -5,7 +5,7 @@ A lightweight, native Swift/AppKit still-photo viewer for **macOS 15.0+** (inclu
 ## Screenshots
 
 ### Viewer & Customizable Info Overlay
-![Akis main viewer showing an AVIF photo with the top-left Info Overlay and bottom toolbar](docs/screenshots/viewer.png)
+![Akis showing an AVIF desert photo with the camera model, lens, shutter speed, and ISO in the Info Overlay](docs/screenshots/viewer.png)
 
 ### Detail Zoom (200%) with Floating HUD & Interactive Minimap
 ![Akis zoomed in at 200% showing full-resolution detail, the floating zoom HUD, and the interactive minimap](docs/screenshots/zoom.png)

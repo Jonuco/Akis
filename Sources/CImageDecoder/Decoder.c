@@ -18,6 +18,7 @@
 
 #define MAX_PIXELS (64u * 1024u * 1024u)
 #define MAX_ICC_SIZE (16u * 1024u * 1024u)
+#define MAX_EXIF_SIZE (16u * 1024u * 1024u)
 
 static int dimensions(uint32_t w, uint32_t h) {
     return w && h && w <= 32768 && h <= 32768 && (uint64_t)w * h <= MAX_PIXELS;
@@ -749,6 +750,40 @@ static int jpeg_parse_metadata(
 }
 
 // MARK: - Main Decode Entrypoint
+
+uint8_t *bi_copy_avif_exif(const uint8_t *data, size_t size, size_t *tiff_size) {
+    *tiff_size = 0;
+    if (!data || size < 12 || size > 128u * 1024u * 1024u) return NULL;
+    avifROData input = { data, size };
+    if (!avifPeekCompatibleFileType(&input)) return NULL;
+
+    avifDecoder *decoder = avifDecoderCreate();
+    if (!decoder) return NULL;
+    decoder->imageSizeLimit = MAX_PIXELS;
+    decoder->imageDimensionLimit = 32768;
+    decoder->imageCountLimit = 1;
+    decoder->ignoreXMP = AVIF_TRUE;
+
+    uint8_t *copy = NULL;
+    avifResult result = avifDecoderSetIOMemory(decoder, data, size);
+    if (result == AVIF_RESULT_OK) result = avifDecoderParse(decoder);
+    if (result == AVIF_RESULT_OK) {
+        avifRWData exif = decoder->image->exif;
+        size_t offset = 0;
+        if (exif.size && exif.size <= MAX_EXIF_SIZE &&
+            avifGetExifTiffHeaderOffset(exif.data, exif.size, &offset) == AVIF_RESULT_OK &&
+            offset < exif.size) {
+            size_t length = exif.size - offset;
+            copy = malloc(length);
+            if (copy) {
+                memcpy(copy, exif.data + offset, length);
+                *tiff_size = length;
+            }
+        }
+    }
+    avifDecoderDestroy(decoder);
+    return copy;
+}
 
 int bi_decode(const uint8_t *data, size_t n, BIImage *out, char *err, size_t en) {
     memset(out, 0, sizeof(*out));
