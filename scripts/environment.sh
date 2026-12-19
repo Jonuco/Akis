@@ -16,9 +16,9 @@ if [[ -f "$TOOLCHAIN_INCLUDE/module.modulemap" && -f "$TOOLCHAIN_INCLUDE/bridgin
    grep -q '^module SwiftBridging {' "$TOOLCHAIN_INCLUDE/bridging.modulemap"; then
   mkdir -p .cache/toolchain
   : > .cache/toolchain/empty.modulemap
-  export BINOCULARS_SWIFTC="$(xcrun --find swiftc)"
-  export BINOCULARS_OVERLAY="$PWD/.cache/toolchain/overlay.json"
-  python3 - "$TOOLCHAIN_INCLUDE/module.modulemap" "$PWD/.cache/toolchain/empty.modulemap" "$BINOCULARS_OVERLAY" <<'PY'
+  export AKIS_SWIFTC="$(xcrun --find swiftc)"
+  export AKIS_OVERLAY="$PWD/.cache/toolchain/overlay.json"
+  python3 - "$TOOLCHAIN_INCLUDE/module.modulemap" "$PWD/.cache/toolchain/empty.modulemap" "$AKIS_OVERLAY" <<'PY'
 import json,sys,pathlib
 roots = [{'type':'file','name':sys.argv[1],'external-contents':sys.argv[2]}]
 # An interrupted CLT upgrade may also leave Swift 5 private manifest interfaces
@@ -35,7 +35,7 @@ PY
 #!/bin/bash
 EXTRA=()
 if [[ -n ${SDKROOT:-} ]]; then EXTRA=(-sdk "$SDKROOT"); fi
-exec "$BINOCULARS_SWIFTC" "$@" -vfsoverlay "$BINOCULARS_OVERLAY" -Xcc -ivfsoverlay -Xcc "$BINOCULARS_OVERLAY" "${EXTRA[@]}"
+exec "$AKIS_SWIFTC" "$@" -vfsoverlay "$AKIS_OVERLAY" -Xcc -ivfsoverlay -Xcc "$AKIS_OVERLAY" "${EXTRA[@]}"
 WRAPPER
   chmod +x .cache/toolchain/swiftc
   export SWIFT_EXEC="$PWD/.cache/toolchain/swiftc"

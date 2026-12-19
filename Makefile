@@ -11,6 +11,6 @@ run:
 test:
 	./scripts/test.sh
 verify:
-	./scripts/verify-bundle.sh dist/Clearpane.app
+	./scripts/verify-bundle.sh dist/Akis.app
 clean:
 	rm -rf .build .build-arm64 .build-x86_64 dist

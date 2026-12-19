@@ -127,7 +127,33 @@ final class ViewerSettings {
         }
     }
 
-    private init() {}
+    private init() {
+        migrateLegacyDefaultsIfNeeded()
+    }
+
+    private func migrateLegacyDefaultsIfNeeded() {
+        let standard = UserDefaults.standard
+        let migratedKey = "migratedFromClearpane"
+        guard !standard.bool(forKey: migratedKey) else { return }
+        defer { standard.set(true, forKey: migratedKey) }
+        guard let legacy = UserDefaults(suiteName: "lt.jonas.clearpane") else { return }
+        let allKeys = [
+            L10n.defaultsKey,
+            Keys.preloadCount,
+            Keys.defaultZoomLevel,
+            Keys.disableFade,
+            Keys.photoTransition,
+            Keys.autoHideToolbar,
+            Keys.hdrDisplayEnabled,
+            Keys.infoOverlayVisible,
+            Keys.overlaySlots,
+        ]
+        for key in allKeys where standard.object(forKey: key) == nil {
+            if let value = legacy.object(forKey: key) {
+                standard.set(value, forKey: key)
+            }
+        }
+    }
 }
 
 @MainActor
@@ -138,7 +164,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
     }
 
     private let tabView = NSTabView()
-    private let toolbar = NSToolbar(identifier: "ClearpaneSettingsToolbar")
+    private let toolbar = NSToolbar(identifier: "AkisSettingsToolbar")
     private var generalToolbarItem: NSToolbarItem?
     private var overlayToolbarItem: NSToolbarItem?
 

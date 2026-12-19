@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     private func buildMenu(_ viewer: ViewerController) {
         let main = NSMenu()
-        let appItem = NSMenuItem(); let appMenu = NSMenu(title: "Clearpane")
+        let appItem = NSMenuItem(); let appMenu = NSMenu(title: "Akis")
         appMenu.addItem(withTitle: L10n.string(.menuAbout), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
         let settings = appMenu.addItem(withTitle: L10n.string(.menuSettings), action: #selector(ViewerController.openSettings), keyEquivalent: ",")
@@ -69,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 @main
-struct ClearpaneApp {
+struct AkisApp {
     @MainActor static func main() {
         let app = NSApplication.shared
         let delegate = AppDelegate()

@@ -1,25 +1,25 @@
-# Clearpane
+# Akis
 
 A lightweight, native Swift/AppKit still-photo viewer for **macOS 15.0+** (including 15.8), built as a Universal binary for both **Intel (`x86_64`)** and **Apple Silicon (`arm64`)** Macs.
 
 ## Screenshots
 
 ### Viewer & Customizable Info Overlay
-![Clearpane main viewer showing an AVIF photo with the top-left Info Overlay and bottom toolbar](docs/screenshots/viewer.png)
+![Akis main viewer showing an AVIF photo with the top-left Info Overlay and bottom toolbar](docs/screenshots/viewer.png)
 
 ### Detail Zoom (200%) with Floating HUD & Interactive Minimap
-![Clearpane zoomed in at 200% showing full-resolution detail, the floating zoom HUD, and the interactive minimap](docs/screenshots/zoom.png)
+![Akis zoomed in at 200% showing full-resolution detail, the floating zoom HUD, and the interactive minimap](docs/screenshots/zoom.png)
 
 ### Settings (General & Info Overlay)
 | General | Info Overlay |
 | :---: | :---: |
-| ![Clearpane Settings General tab](docs/screenshots/settings-general.png) | ![Clearpane Settings Info Overlay tab](docs/screenshots/settings-overlay.png) |
+| ![Akis Settings General tab](docs/screenshots/settings-general.png) | ![Akis Settings Info Overlay tab](docs/screenshots/settings-overlay.png) |
 
 ## Project Idea & Philosophy
 
 Most macOS image viewers rely on Apple's `ImageIO` / `CGImageSource` / Quick Look / GPU-accelerated decoding pipelines. On older Intel Macs (including systems running OpenCore Legacy Patcher or affected by legacy GPU driver quirks), or when you simply want a minimal, predictable, zero-bloat viewer for inspecting still photos, system decoders can introduce unexpected driver issues, heavy background services, or opaque caching.
 
-**Clearpane** takes a focused, self-contained approach:
+**Akis** takes a focused, self-contained approach:
 
 - **100% CPU-side image decoding** using pinned, checksum-verified open-source C codecs (`stb_image` for JPEG/PNG/BMP/TGA, `libwebp` for WebP, and `libavif` + `libaom` for AVIF).
 - **No `ImageIO`, `CGImageSource`, `NSImage(contentsOf:)`, Quick Look, Core Image, Metal, or VideoToolbox** in the decoding path.
@@ -27,14 +27,14 @@ Most macOS image viewers rely on Apple's `ImageIO` / `CGImageSource` / Quick Loo
 - **Pixel-accurate 100% inspection** where one source pixel maps to exactly one physical backing display pixel (including Retina and external monitors), decoded on demand and released immediately when zooming out or navigating.
 
 > [!NOTE]
-> While all image decoding and resizing happen on the CPU, macOS `WindowServer` still composites the application window on screen. Clearpane may help work around system decoder or GPU-decoding issues on legacy hardware, but it cannot guarantee a fix for every OpenCore Legacy Patcher or graphics driver issue.
+> While all image decoding and resizing happen on the CPU, macOS `WindowServer` still composites the application window on screen. Akis may help work around system decoder or GPU-decoding issues on legacy hardware, but it cannot guarantee a fix for every OpenCore Legacy Patcher or graphics driver issue.
 
 ## Features
 
 - **Supported Formats:** Static **JPEG** (`.jpg`, `.jpeg`, `.jfif`), **PNG** (`.png`), **WebP** (`.webp`), **AVIF** (`.avif`), plus **BMP** (`.bmp`) and **TGA** (`.tga`), including 10/12/16-bit depth.
 - **Color Management & HDR Support:** Honors embedded ICC profiles (JPEG, PNG `iCCP`, WebP `ICCP`, AVIF) and CICP tags (PNG `cICP`, AVIF `nclx`), plus ISO 21496-1 / Ultra HDR gain maps in JPEG and AVIF. Displays true Extended Dynamic Range (EDR) on HDR screens (configurable in Settings) and tone-maps cleanly to SDR displays.
 - **Accurate Geometry:** Applies EXIF orientation (JPEG & WebP) and AVIF container transforms (crop, rotation, mirror) before display.
-- **Natural Folder Browsing & Preloading:** Open one photo via `⌘O`, drag-and-drop, Finder **Open With → Clearpane**, or CLI; browse all supported images in the same folder in natural sort order (`photo2` before `photo10`) with configurable ahead-preloading (`0–10` photos).
+- **Natural Folder Browsing & Preloading:** Open one photo via `⌘O`, drag-and-drop, Finder **Open With → Akis**, or CLI; browse all supported images in the same folder in natural sort order (`photo2` before `photo10`) with configurable ahead-preloading (`0–10` photos).
 - **Detail Inspection & Cursor Zoom:** Click anywhere on a photo to zoom to your configured target zoom (`100%–800%`) anchored at the clicked pixel, or hold `⌘` and scroll to zoom smoothly at the cursor. Includes a floating zoom HUD, an interactive minimap, and bounded mouse panning.
 - **Lightroom-Style Info Overlay:** Toggle a translucent top-left HUD (`I` or `⌘I`) displaying up to 3 customizable fields (file name, dimensions, file size, date taken, camera, lens, exposure summary, shutter speed, aperture, ISO, focal length) parsed directly in Swift without `ImageIO`.
 - **Configurable Transitions:** Choose **None**, **Fade** (220 ms cross-dissolve), **Slide Left / Right**, or **Slide Up / Down** in Settings. Automatically disabled when macOS **Reduce Motion** is enabled.
@@ -74,15 +74,15 @@ Only the first build requires internet access to download pinned, SHA-256-verifi
 ```sh
 make build                   # Release .app for the host Mac architecture
 make debug                   # Debug .app for the host Mac architecture
-make run                     # Launch dist/Clearpane.app
+make run                     # Launch dist/Akis.app
 make run IMAGE="/path/to/photo.avif"
 make test                    # Run standalone decoder, transform, and viewport checks
-make universal               # Build and verify Universal (x86_64 + arm64) dist/Clearpane.app
+make universal               # Build and verify Universal (x86_64 + arm64) dist/Akis.app
 make verify                  # Inspect Info.plist, signature, deployment target, and links
 make clean                   # Remove .build* and dist (preserves .deps and .cache)
 ```
 
-Output bundle: **`dist/Clearpane.app`**.
+Output bundle: **`dist/Akis.app`**.
 
 > [!IMPORTANT]
 > Local builds are ad-hoc signed (`codesign --force --sign -`). Official GitHub release builds are Developer ID signed and notarized by Apple.
@@ -90,7 +90,7 @@ Output bundle: **`dist/Clearpane.app`**.
 ## Architecture & Limits
 
 ```text
-Sources/Clearpane/        Main-actor AppKit UI, window, toolbar, and serial loading coordinator
+Sources/Akis/             Main-actor AppKit UI, window, toolbar, and serial loading coordinator
 Sources/ViewerCore/       Folder indexing, error handling, CPU bitmap preparation, viewport math
 Sources/CImageDecoder/    C boundary (RGBA8 premultiplied) and vendored stb_image.h
 Tests/ViewerCoreTests/    Standalone Swift test runner + real format & transform fixtures
@@ -108,14 +108,14 @@ AGENTS.md                 Contributor & coding-agent architectural contract
 
 ## Third-Party Code
 
-See [THIRD_PARTY.md](THIRD_PARTY.md) for exact pinned versions, SHA-256 checksums, and licenses of `stb_image`, `libwebp`, `libavif`, `libaom`, CMake, and NASM. All required third-party license and patent notices are bundled inside `Clearpane.app/Contents/Resources/Licenses/`.
+See [THIRD_PARTY.md](THIRD_PARTY.md) for exact pinned versions, SHA-256 checksums, and licenses of `stb_image`, `libwebp`, `libavif`, `libaom`, CMake, and NASM. All required third-party license and patent notices are bundled inside `Akis.app/Contents/Resources/Licenses/`.
 
 ## Contributing, Changelog & Security
 
-- See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/Jonuco/Clearpane/releases) for release history and downloads.
+- See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/Jonuco/Akis/releases) for release history and downloads.
 - Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before opening a pull request.
 - To report a security issue or crash on a malformed image, please see [SECURITY.md](SECURITY.md).
 
 ## License
 
-Clearpane is released under the [MIT License](LICENSE).
+Akis is released under the [MIT License](LICENSE).

@@ -8,15 +8,15 @@ if [[ ${1:-} == --universal ]]; then ARCHS=(x86_64 arm64); fi
 for ARCH in "${ARCHS[@]}"; do
   ./scripts/deps.sh "$ARCH"
   # SwiftPM does not track changes inside external static archives. Force a cheap relink.
-  rm -f ".build-$ARCH/$CONFIG/Clearpane"
-  CLEARPANE_ARCH="$ARCH" BINOCULARS_ARCH="$ARCH" swift build "${SPM_OPTIONS[@]}" --product Clearpane --triple "$ARCH-apple-macosx15.0" --scratch-path ".build-$ARCH" -c "$CONFIG"
+  rm -f ".build-$ARCH/$CONFIG/Akis"
+  AKIS_ARCH="$ARCH" CLEARPANE_ARCH="$ARCH" BINOCULARS_ARCH="$ARCH" swift build "${SPM_OPTIONS[@]}" --product Akis --triple "$ARCH-apple-macosx15.0" --scratch-path ".build-$ARCH" -c "$CONFIG"
 done
-rm -rf "$PWD/dist/Binoculars.app"
-APP="$PWD/dist/Clearpane.app"
+rm -rf "$PWD/dist/Binoculars.app" "$PWD/dist/Clearpane.app"
+APP="$PWD/dist/Akis.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Licenses"
-EXE="$APP/Contents/MacOS/Clearpane"
+EXE="$APP/Contents/MacOS/Akis"
 INPUTS=()
-for ARCH in "${ARCHS[@]}"; do INPUTS+=(".build-$ARCH/$CONFIG/Clearpane"); done
+for ARCH in "${ARCHS[@]}"; do INPUTS+=(".build-$ARCH/$CONFIG/Akis"); done
 if [[ ${#INPUTS[@]} -eq 2 ]]; then
   lipo -create "${INPUTS[@]}" -output "$EXE.next"
 else

@@ -32,9 +32,9 @@ jobs:
         run: make universal
 
       - name: Package Universal ZIP
-        run: ditto -c -k --keepParent dist/Clearpane.app dist/Clearpane-universal.zip
+        run: ditto -c -k --keepParent dist/Akis.app dist/Akis-universal.zip
 
       - uses: actions/upload-artifact@v6
         with:
-          name: Clearpane-universal
-          path: dist/Clearpane-universal.zip
+          name: Akis-universal
+          path: dist/Akis-universal.zip

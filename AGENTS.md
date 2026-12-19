@@ -1,4 +1,4 @@
-# Clearpane contributor instructions
+# Akis contributor instructions
 
 ## Product contract
 
@@ -37,9 +37,9 @@ menu bar (with keyboard shortcuts) only.
 
 - ViewerCore: folder ordering, errors, CPU image preparation; independently tested.
 - CImageDecoder: C boundary; RGBA8 premultiplied pixels; free with bi_free.
-- Clearpane: main-actor AppKit UI and serial loading coordinator.
+- Akis: main-actor AppKit UI and serial loading coordinator.
 - scripts/deps.sh: pinned, checksum-verified static dependencies per architecture.
-- Package.swift reads CLEARPANE_ARCH (or BINOCULARS_ARCH) for cross compilation; do not link Homebrew.
+- Package.swift reads AKIS_ARCH (or CLEARPANE_ARCH / BINOCULARS_ARCH) for cross compilation; do not link Homebrew.
 
 Do not add third-party Swift/UI frameworks or package managers without a concrete
 need. Do not broaden format, animation, HDR, or editing claims beyond tested code.

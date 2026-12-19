@@ -283,9 +283,9 @@ public enum L10n {
 
     private static let translations: [AppLanguage: [Key: String]] = [
         .en: [
-            .menuAbout: "About Clearpane",
+            .menuAbout: "About Akis",
             .menuSettings: "Settings…",
-            .menuQuit: "Quit Clearpane",
+            .menuQuit: "Quit Akis",
             .menuFile: "File",
             .menuOpenPhoto: "Open Photo…",
             .menuExport: "Export…",
@@ -398,7 +398,7 @@ public enum L10n {
             .statusExportedFileFormat: "Exported %@",
             .statusExportFailedFormat: "Export failed: %@",
 
-            .printTitle: "Clearpane Print Options",
+            .printTitle: "Akis Print Options",
             .printScalingLabel: "Scaling:",
             .printScaleFitToPage: "Fit to Page",
             .printScaleFillPage: "Fill Page",
@@ -410,9 +410,9 @@ public enum L10n {
             .statusPrintFailedFormat: "Cannot print photo: %@"
         ],
         .de: [
-            .menuAbout: "Über Clearpane",
+            .menuAbout: "Über Akis",
             .menuSettings: "Einstellungen…",
-            .menuQuit: "Clearpane beenden",
+            .menuQuit: "Akis beenden",
             .menuFile: "Ablage",
             .menuOpenPhoto: "Foto öffnen…",
             .menuExport: "Exportieren…",
@@ -525,7 +525,7 @@ public enum L10n {
             .statusExportedFileFormat: "%@ exportiert",
             .statusExportFailedFormat: "Export fehlgeschlagen: %@",
 
-            .printTitle: "Clearpane-Druckoptionen",
+            .printTitle: "Akis-Druckoptionen",
             .printScalingLabel: "Skalierung:",
             .printScaleFitToPage: "An Seite anpassen",
             .printScaleFillPage: "Seite füllen",
@@ -537,9 +537,9 @@ public enum L10n {
             .statusPrintFailedFormat: "Foto kann nicht gedruckt werden: %@"
         ],
         .fr: [
-            .menuAbout: "À propos de Clearpane",
+            .menuAbout: "À propos d’Akis",
             .menuSettings: "Réglages…",
-            .menuQuit: "Quitter Clearpane",
+            .menuQuit: "Quitter Akis",
             .menuFile: "Fichier",
             .menuOpenPhoto: "Ouvrir une photo…",
             .menuExport: "Exporter…",
@@ -652,7 +652,7 @@ public enum L10n {
             .statusExportedFileFormat: "%@ exporté",
             .statusExportFailedFormat: "Échec de l’export : %@",
 
-            .printTitle: "Options d’impression Clearpane",
+            .printTitle: "Options d’impression Akis",
             .printScalingLabel: "Mise à l’échelle :",
             .printScaleFitToPage: "Adapter à la page",
             .printScaleFillPage: "Remplir la page",
@@ -664,9 +664,9 @@ public enum L10n {
             .statusPrintFailedFormat: "Impossible d’imprimer la photo : %@"
         ],
         .es: [
-            .menuAbout: "Acerca de Clearpane",
+            .menuAbout: "Acerca de Akis",
             .menuSettings: "Ajustes…",
-            .menuQuit: "Salir de Clearpane",
+            .menuQuit: "Salir de Akis",
             .menuFile: "Archivo",
             .menuOpenPhoto: "Abrir foto…",
             .menuExport: "Exportar…",
@@ -779,7 +779,7 @@ public enum L10n {
             .statusExportedFileFormat: "%@ exportado",
             .statusExportFailedFormat: "Error al exportar: %@",
 
-            .printTitle: "Opciones de impresión de Clearpane",
+            .printTitle: "Opciones de impresión de Akis",
             .printScalingLabel: "Escala:",
             .printScaleFitToPage: "Ajustar a la página",
             .printScaleFillPage: "Rellenar la página",
@@ -791,9 +791,9 @@ public enum L10n {
             .statusPrintFailedFormat: "No se puede imprimir la foto: %@"
         ],
         .pl: [
-            .menuAbout: "O programie Clearpane",
+            .menuAbout: "O programie Akis",
             .menuSettings: "Ustawienia…",
-            .menuQuit: "Zakończ Clearpane",
+            .menuQuit: "Zakończ Akis",
             .menuFile: "Plik",
             .menuOpenPhoto: "Otwórz zdjęcie…",
             .menuExport: "Eksportuj…",
@@ -906,7 +906,7 @@ public enum L10n {
             .statusExportedFileFormat: "Wyeksportowano %@",
             .statusExportFailedFormat: "Błąd eksportu: %@",
 
-            .printTitle: "Opcje drukowania Clearpane",
+            .printTitle: "Opcje drukowania Akis",
             .printScalingLabel: "Skalowanie:",
             .printScaleFitToPage: "Dopasuj do strony",
             .printScaleFillPage: "Wypełnij stronę",
@@ -918,9 +918,9 @@ public enum L10n {
             .statusPrintFailedFormat: "Nie można wydrukować zdjęcia: %@"
         ],
         .lt: [
-            .menuAbout: "Apie „Clearpane“",
+            .menuAbout: "Apie „Akis“",
             .menuSettings: "Nustatymai…",
-            .menuQuit: "Išjungti „Clearpane“",
+            .menuQuit: "Išjungti „Akis“",
             .menuFile: "Failas",
             .menuOpenPhoto: "Atidaryti nuotrauką…",
             .menuExport: "Eksportuoti…",
@@ -1033,7 +1033,7 @@ public enum L10n {
             .statusExportedFileFormat: "Eksportuota %@",
             .statusExportFailedFormat: "Eksportuoti nepavyko: %@",
 
-            .printTitle: "„Clearpane“ spausdinimo parinktys",
+            .printTitle: "„Akis“ spausdinimo parinktys",
             .printScalingLabel: "Mastelis:",
             .printScaleFitToPage: "Pritaikyti prie puslapio",
             .printScaleFillPage: "Užpildyti puslapį",
@@ -1045,9 +1045,9 @@ public enum L10n {
             .statusPrintFailedFormat: "Nepavyko atspausdinti nuotraukos: %@"
         ],
         .nl: [
-            .menuAbout: "Over Clearpane",
+            .menuAbout: "Over Akis",
             .menuSettings: "Instellingen…",
-            .menuQuit: "Stop Clearpane",
+            .menuQuit: "Stop Akis",
             .menuFile: "Archief",
             .menuOpenPhoto: "Open foto…",
             .menuExport: "Exporteer…",
@@ -1160,7 +1160,7 @@ public enum L10n {
             .statusExportedFileFormat: "%@ geëxporteerd",
             .statusExportFailedFormat: "Exporteren mislukt: %@",
 
-            .printTitle: "Clearpane-afdrukopties",
+            .printTitle: "Akis-afdrukopties",
             .printScalingLabel: "Schaling:",
             .printScaleFitToPage: "Aanpassen aan pagina",
             .printScaleFillPage: "Pagina vullen",
@@ -1172,9 +1172,9 @@ public enum L10n {
             .statusPrintFailedFormat: "Kan foto niet afdrukken: %@"
         ],
         .ua: [
-            .menuAbout: "Про Clearpane",
+            .menuAbout: "Про Akis",
             .menuSettings: "Налаштування…",
-            .menuQuit: "Вийти з Clearpane",
+            .menuQuit: "Вийти з Akis",
             .menuFile: "Файл",
             .menuOpenPhoto: "Відкрити фото…",
             .menuExport: "Експортувати…",
@@ -1287,7 +1287,7 @@ public enum L10n {
             .statusExportedFileFormat: "Експортовано %@",
             .statusExportFailedFormat: "Помилка експорту: %@",
 
-            .printTitle: "Параметри друку Clearpane",
+            .printTitle: "Параметри друку Akis",
             .printScalingLabel: "Масштаб:",
             .printScaleFitToPage: "Вписати на сторінку",
             .printScaleFillPage: "Заповнити сторінку",

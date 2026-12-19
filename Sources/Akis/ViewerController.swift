@@ -10,7 +10,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         let queue = OperationQueue()
         queue.maxConcurrentOperationCount = 1
         queue.qualityOfService = .userInitiated
-        queue.name = "Clearpane.CPUDecoder"
+        queue.name = "Akis.CPUDecoder"
         return queue
     }()
     private var generation = 0
@@ -61,7 +61,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
             backing: .buffered,
             defer: false
         )
-        window.title = "Clearpane"
+        window.title = "Akis"
         window.minSize = NSSize(width: 540, height: 360)
         window.backgroundColor = NSColor(calibratedWhite: 0.055, alpha: 1)
         window.appearance = NSAppearance(named: .darkAqua)
@@ -438,7 +438,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         preloadOperations.removeAll()
         canvas.prepareForLoading()
         updateControls()
-        window?.title = "\(url.lastPathComponent) — Clearpane"
+        window?.title = "\(url.lastPathComponent) — Akis"
         window?.representedURL = url
         if let cached = preloadCache.removeValue(forKey: url) {
             presentDecoded(cached, url: url)

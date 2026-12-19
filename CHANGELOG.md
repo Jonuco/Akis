@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Renamed the application, bundle identifier, and package from **Clearpane** (`lt.jonas.clearpane`) to **Akis** (`lt.jonas.akis`), with automatic one-time migration of existing user settings.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

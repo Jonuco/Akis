@@ -67,8 +67,8 @@ jobs:
 
       - name: Sign app with Developer ID (hardened runtime)
         run: |
-          codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" dist/Clearpane.app
-          codesign --verify --strict --deep --verbose=1 dist/Clearpane.app
+          codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" dist/Akis.app
+          codesign --verify --strict --deep --verbose=1 dist/Akis.app
 
       - name: Notarize and staple app
         env:
@@ -85,32 +85,32 @@ jobs:
           fi
           grep -q 'BEGIN PRIVATE KEY' "$KEY" || { echo "::error::APPLE_API_KEY_P8 is not a valid .p8 key"; exit 1; }
           echo "NOTARY_KEY=$KEY" >> "$GITHUB_ENV"
-          ditto -c -k --keepParent dist/Clearpane.app "$RUNNER_TEMP/notarize.zip"
+          ditto -c -k --keepParent dist/Akis.app "$RUNNER_TEMP/notarize.zip"
           xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" --key "$KEY" --key-id "$API_KEY_ID" --issuer "$API_ISSUER" --wait
-          xcrun stapler staple dist/Clearpane.app
-          xcrun stapler validate dist/Clearpane.app
+          xcrun stapler staple dist/Akis.app
+          xcrun stapler validate dist/Akis.app
 
       - name: Package release DMG, ZIP, and checksums
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          ZIP_NAME="Clearpane-${VERSION}-macos-universal.zip"
-          DMG_NAME="Clearpane-${VERSION}-macos-universal.dmg"
+          ZIP_NAME="Akis-${VERSION}-macos-universal.zip"
+          DMG_NAME="Akis-${VERSION}-macos-universal.dmg"
           STAGE="dist/dmg-stage"
 
           rm -rf "$STAGE"
           mkdir -p "$STAGE"
-          ditto dist/Clearpane.app "$STAGE/Clearpane.app"
+          ditto dist/Akis.app "$STAGE/Akis.app"
           ln -s /Applications "$STAGE/Applications"
 
           hdiutil create \
-            -volname "Clearpane ${VERSION}" \
+            -volname "Akis ${VERSION}" \
             -srcfolder "$STAGE" \
             -ov \
             -format UDZO \
             "dist/${DMG_NAME}"
           rm -rf "$STAGE"
 
-          ditto -c -k --keepParent dist/Clearpane.app "dist/${ZIP_NAME}"
+          ditto -c -k --keepParent dist/Akis.app "dist/${ZIP_NAME}"
           (cd dist && shasum -a 256 "${DMG_NAME}" "${ZIP_NAME}" > SHA256SUMS.txt)
 
       - name: Sign, notarize and staple DMG
@@ -119,12 +119,12 @@ jobs:
           API_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
           set +x
-          DMG="dist/Clearpane-${{ steps.version.outputs.version }}-macos-universal.dmg"
+          DMG="dist/Akis-${{ steps.version.outputs.version }}-macos-universal.dmg"
           codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG"
           xcrun notarytool submit "$DMG" --key "$NOTARY_KEY" --key-id "$API_KEY_ID" --issuer "$API_ISSUER" --wait
           xcrun stapler staple "$DMG"
           xcrun stapler validate "$DMG"
-          (cd dist && shasum -a 256 "$(basename "$DMG")" "Clearpane-${{ steps.version.outputs.version }}-macos-universal.zip" > SHA256SUMS.txt)
+          (cd dist && shasum -a 256 "$(basename "$DMG")" "Akis-${{ steps.version.outputs.version }}-macos-universal.zip" > SHA256SUMS.txt)
 
       - name: Cleanup signing material
         if: always()
@@ -148,7 +148,7 @@ jobs:
           ---
 
           ### Installation (macOS 15.0+, Apple Silicon & Intel Universal)
-          1. Download **`Clearpane-{version}-macos-universal.dmg`** (or `.zip`) and drag **Clearpane.app** into **Applications**.
+          1. Download **`Akis-{version}-macos-universal.dmg`** (or `.zip`) and drag **Akis.app** into **Applications**.
           2. Verify download integrity with `shasum -a 256 -c SHA256SUMS.txt` if desired.
 
           This build is signed with Developer ID and notarized by Apple.
@@ -163,10 +163,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
-          name: Clearpane ${{ steps.version.outputs.tag }}
+          name: Akis ${{ steps.version.outputs.tag }}
           body_path: dist/RELEASE_NOTES.md
           generate_release_notes: true
           files: |
-            dist/Clearpane-${{ steps.version.outputs.version }}-macos-universal.dmg
-            dist/Clearpane-${{ steps.version.outputs.version }}-macos-universal.zip
+            dist/Akis-${{ steps.version.outputs.version }}-macos-universal.dmg
+            dist/Akis-${{ steps.version.outputs.version }}-macos-universal.zip
             dist/SHA256SUMS.txt
