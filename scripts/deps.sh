@@ -34,15 +34,24 @@ if [[ "$ARCH" == x86_64 ]]; then
 fi
 COMMON=(-DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="$ARCH" -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=OFF)
 JOBS=${JOBS:-4}
+clean_stale_cmake_cache() {
+  local build_dir=$1 src_dir=$2
+  if [[ -f "$build_dir/CMakeCache.txt" ]] && ! grep -Fqx "CMAKE_HOME_DIRECTORY:INTERNAL=$src_dir" "$build_dir/CMakeCache.txt"; then
+    rm -rf "$build_dir"
+  fi
+}
 # CPU SIMD is independent of the GPU. Runtime dispatch keeps old Intel CPUs supported.
+clean_stale_cmake_cache ".cache/build-$ARCH/aom-simd-3.15.0" "$ROOT/.cache/src/libaom-3.15.0"
 "$CMAKE" -S .cache/src/libaom-3.15.0 -B ".cache/build-$ARCH/aom-simd-3.15.0" "${COMMON[@]}" -DAOM_TARGET_CPU="$ARCH" -DCONFIG_AV1_ENCODER=0 -DCONFIG_PIC=1 -DCONFIG_RUNTIME_CPU_DETECT=1 -DENABLE_NASM=ON -DCMAKE_ASM_NASM_COMPILER="$ROOT/.tools/nasm/bin/nasm" -DENABLE_APPS=0 -DENABLE_DOCS=0 -DENABLE_EXAMPLES=0 -DENABLE_TESTS=0 -DENABLE_TOOLS=0 -DENABLE_TESTDATA=0
 "$CMAKE" --build ".cache/build-$ARCH/aom-simd-3.15.0" -j "$JOBS"
 "$CMAKE" --install ".cache/build-$ARCH/aom-simd-3.15.0"
+clean_stale_cmake_cache ".cache/build-$ARCH/webp-simd-1.6.0" "$ROOT/.cache/src/libwebp-1.6.0"
 "$CMAKE" -S .cache/src/libwebp-1.6.0 -B ".cache/build-$ARCH/webp-simd-1.6.0" "${COMMON[@]}" -DWEBP_BUILD_ANIM_UTILS=OFF -DWEBP_BUILD_CWEBP=OFF -DWEBP_BUILD_DWEBP=OFF -DWEBP_BUILD_GIF2WEBP=OFF -DWEBP_BUILD_IMG2WEBP=OFF -DWEBP_BUILD_VWEBP=OFF -DWEBP_BUILD_WEBPINFO=OFF -DWEBP_BUILD_WEBPMUX=OFF -DWEBP_BUILD_EXTRAS=OFF -DWEBP_BUILD_LIBWEBPMUX=OFF -DWEBP_BUILD_LIBWEBPDEMUX=OFF
 "$CMAKE" --build ".cache/build-$ARCH/webp-simd-1.6.0" --target webpdecoder -j "$JOBS"
 cp ".cache/build-$ARCH/webp-simd-1.6.0/libwebpdecoder.a" "$PREFIX/lib/"
 mkdir -p "$PREFIX/include/webp"
 cp .cache/src/libwebp-1.6.0/src/webp/*.h "$PREFIX/include/webp/"
+clean_stale_cmake_cache ".cache/build-$ARCH/avif-simd-1.4.2" "$ROOT/.cache/src/libavif-1.4.2"
 "$CMAKE" -S .cache/src/libavif-1.4.2 -B ".cache/build-$ARCH/avif-simd-1.4.2" "${COMMON[@]}" -DAVIF_CODEC_AOM=SYSTEM -DAVIF_CODEC_AOM_ENCODE=OFF -DAOM_LIBRARY="$PREFIX/lib/libaom.a" -DAOM_INCLUDE_DIR="$PREFIX/include" -DAVIF_LIBYUV=OFF -DAVIF_LIBSHARPYUV=OFF -DAVIF_BUILD_APPS=OFF -DAVIF_BUILD_TESTS=OFF -DAVIF_CODEC_DAV1D=OFF
 "$CMAKE" --build ".cache/build-$ARCH/avif-simd-1.4.2" -j "$JOBS"
 "$CMAKE" --install ".cache/build-$ARCH/avif-simd-1.4.2"

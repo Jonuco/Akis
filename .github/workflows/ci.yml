@@ -19,8 +19,8 @@ jobs:
       - name: Cache downloaded codec archives
         uses: actions/cache@v5
         with:
-          path: .cache
-          key: deps-cache-v3-${{ hashFiles('scripts/deps.sh', 'scripts/nasm.sh') }}
+          path: .cache/downloads
+          key: codec-downloads-v1-${{ hashFiles('scripts/deps.sh', 'scripts/nasm.sh') }}
 
       - name: Test native architecture
         run: make test

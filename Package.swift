@@ -9,6 +9,8 @@ let host = "x86_64"
 #endif
 let arch = ProcessInfo.processInfo.environment["AKIS_ARCH"] ?? ProcessInfo.processInfo.environment["CLEARPANE_ARCH"] ?? ProcessInfo.processInfo.environment["BINOCULARS_ARCH"] ?? host
 let deps = "\(root)/.deps/\(arch)"
+let sdkRoot = ProcessInfo.processInfo.environment["SDKROOT"] ?? ""
+let akisSwiftSettings: [SwiftSetting] = sdkRoot.contains("MacOSX15") ? [.define("AKIS_MACOS15_SDK")] : []
 let package = Package(
     name: "Akis",
     platforms: [.macOS("15.0")],
@@ -19,7 +21,7 @@ let package = Package(
                 cSettings: [.unsafeFlags(["-I\(deps)/include"])],
                 linkerSettings: [.unsafeFlags(["-L\(deps)/lib"]), .linkedLibrary("avif"), .linkedLibrary("aom"), .linkedLibrary("webpdecoder")]),
         .target(name: "ViewerCore", dependencies: ["CImageDecoder"]),
-        .executableTarget(name: "Akis", dependencies: ["ViewerCore"]),
+        .executableTarget(name: "Akis", dependencies: ["ViewerCore"], swiftSettings: akisSwiftSettings),
         .executableTarget(name: "ViewerCoreTests", dependencies: ["ViewerCore"], path: "Tests/ViewerCoreTests", resources: [.copy("Fixtures")])
     ]
 )

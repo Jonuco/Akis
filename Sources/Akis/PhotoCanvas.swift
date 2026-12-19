@@ -191,21 +191,29 @@ final class PhotoCanvas: NSView {
             wantsLayer = true
             layer?.contentsFormat = .RGBA16Float
             layer?.toneMapMode = .ifSupported
+            #if compiler(>=6.2) && !AKIS_MACOS15_SDK
             if #available(macOS 26.0, *) {
                 layer?.preferredDynamicRange = .high
                 layer?.contentsHeadroom = CGFloat(max(1.0, activeHeadroom))
             } else {
                 layer?.wantsExtendedDynamicRangeContent = true
             }
+            #else
+            layer?.wantsExtendedDynamicRangeContent = true
+            #endif
         } else {
             if let layer {
                 layer.contentsFormat = .RGBA8Uint
+                #if compiler(>=6.2) && !AKIS_MACOS15_SDK
                 if #available(macOS 26.0, *) {
                     layer.preferredDynamicRange = .standard
                     layer.contentsHeadroom = 0
                 } else {
                     layer.wantsExtendedDynamicRangeContent = false
                 }
+                #else
+                layer.wantsExtendedDynamicRangeContent = false
+                #endif
             }
             wantsLayer = false
         }

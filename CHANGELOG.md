@@ -7,9 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- Renamed the application, bundle identifier, and package from **Clearpane** (`lt.jonas.clearpane`) to **Akis** (`lt.jonas.akis`), with automatic one-time migration of existing user settings.
-
 ## [0.3.0] - 2026-12-19
 
 ### Added
@@ -22,10 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unit tests for export formats, round-trip CPU decoding, resizing, alpha flattening, ICC/CICP/PQ headroom, and gain maps.
 
 ### Fixed
+- Fixed compilation with the macOS 15 SDK / Xcode 16.4 (CI and release builds) by guarding macOS 26-only EDR layer APIs.
+- Hardened CI dependency builds against stale CMake caches from relocated repository paths.
 - Fixed print preview ignoring scaling changes by publishing KVO notifications from `PrintAccessoryViewController` and switching pagination to `.clip` with zero margins.
 - Fixed print offset border on the left/top and off-center output by overriding `locationOfPrintRect(_:)` to return `.zero` and centering on the physical paper bounds.
 
 ### Changed
+- Renamed the application, bundle identifier, and package from **Clearpane** (`lt.jonas.clearpane`) to **Akis** (`lt.jonas.akis`), with automatic one-time migration of existing user settings.
 - Kept the toolbar lean and minimalistic by keeping Export and Print actions in the File menu with keyboard shortcuts only, and documented this rule in `AGENTS.md`.
 
 ## [0.2.0] - 2026-12-07
