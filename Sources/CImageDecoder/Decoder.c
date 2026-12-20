@@ -805,6 +805,12 @@ static int raw_flip_orientation(int flip) {
     return flip >= 0 && flip < 8 ? map[flip] : 1;
 }
 
+// LibRaw keeps decoding after a damaged compressed stream; it only reports it here.
+static void raw_data_error(void *flag, const char *file, const INT64 offset) {
+    (void)file; (void)offset;
+    *(int *)flag = 1;
+}
+
 // Output: RGBA8 pixels owned by the caller (free), oriented as stored; *orientation still to apply.
 static int decode_camera_raw(const uint8_t *data, size_t n, uint32_t max_dim, void **pixels_out,
                              uint32_t *w_out, uint32_t *h_out, int *orientation,
@@ -812,6 +818,8 @@ static int decode_camera_raw(const uint8_t *data, size_t n, uint32_t max_dim, vo
     libraw_data_t *lr = libraw_init(LIBRAW_OPTIONS_NO_DATAERR_CALLBACK);
     if (!lr) return fail(err, en, "Not enough memory.");
     lr->rawparams.max_raw_memory_mb = 1024;
+    int damaged = 0;
+    libraw_set_dataerror_handler(lr, raw_data_error, &damaged);
     if (libraw_open_buffer(lr, data, n) != LIBRAW_SUCCESS || !lr->sizes.width || !lr->sizes.height) {
         libraw_close(lr);
         return fail(err, en, "Unsupported or damaged RAW image.");
@@ -858,6 +866,7 @@ static int decode_camera_raw(const uint8_t *data, size_t n, uint32_t max_dim, vo
     lr->params.output_bps = 8;
     lr->params.user_qual = 3; // AHD; ignored for half size
     int rc = libraw_unpack(lr);
+    if (rc == LIBRAW_SUCCESS && damaged) rc = LIBRAW_DATA_ERROR; // never show garbage pixels
     if (rc == LIBRAW_SUCCESS) rc = libraw_dcraw_process(lr);
     libraw_processed_image_t *img = rc == LIBRAW_SUCCESS ? libraw_dcraw_make_mem_image(lr, &rc) : NULL;
     libraw_close(lr); // img is a separate allocation; drop LibRaw's raw and working buffers first

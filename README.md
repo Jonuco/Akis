@@ -103,7 +103,7 @@ AGENTS.md                 Contributor & coding-agent architectural contract
 
 ### Current Scope & Limitations
 
-- **Camera RAW:** Rendered with LibRaw defaults (camera white balance, auto brightness, sRGB, 8-bit) — a quick look, not a RAW editor. Lossy DNG (needs libjpeg), JPEG XL DNG, Sigma X3F, and files above 128 MiB are unsupported; the full-resolution decode is limited to 64 megapixels (larger sensors still show the preview). Embedded previews are rotated by the RAW orientation; the fit view of a RAW may differ slightly in color from the 100% view.
+- **Camera RAW:** Rendered with LibRaw defaults (camera white balance, auto brightness, sRGB, 8-bit) — a quick look, not a RAW editor. Lossy DNG (needs libjpeg), JPEG XL DNG, Sigma X3F, and files above 128 MiB are unsupported; the full-resolution decode is limited to 64 megapixels (larger sensors still show the preview). A RAW whose compressed sensor data is damaged still shows its embedded preview, but 100% detail is refused rather than showing corrupted pixels. Embedded previews are rotated by the RAW orientation; the fit view of a RAW may differ slightly in color from the 100% view.
 - **Still images only:** HEIC, TIFF, GIF, and animated WebP/AVIF playback are out of scope (animated WebP/AVIF files may be rejected).
 - **Color space & HDR:** Supports sRGB, Display P3, Rec. 2020, BT.2100 PQ/HLG, embedded ICC profiles, and ISO 21496-1 / Ultra HDR gain maps. Untagged images without an ICC profile or CICP tag default to sRGB.
 - **Safety limits:** Maximum file size is **128 MiB**, maximum decoded area is **64 megapixels**, and maximum single dimension is **32,768 px**. Decoding very large images (especially AVIF) can still temporarily use several hundred MiB to over 1 GiB of RAM.
