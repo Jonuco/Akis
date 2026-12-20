@@ -7,8 +7,8 @@
 <key>CFBundleExecutable</key><string>Akis</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.3.1</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>0.4.0</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
@@ -20,5 +20,10 @@
 <key>LSHandlerRank</key><string>Alternate</string>
 <key>CFBundleTypeExtensions</key><array><string>jpg</string><string>jpeg</string><string>jfif</string><string>png</string><string>webp</string><string>avif</string><string>bmp</string><string>tga</string><string>dng</string><string>cr2</string><string>cr3</string><string>crw</string><string>nef</string><string>nrw</string><string>arw</string><string>srf</string><string>sr2</string><string>raf</string><string>orf</string><string>rw2</string><string>rwl</string><string>raw</string><string>pef</string><string>srw</string><string>3fr</string><string>fff</string><string>iiq</string><string>erf</string><string>mrw</string><string>mos</string><string>kdc</string><string>dcr</string></array>
 <key>LSItemContentTypes</key><array><string>public.jpeg</string><string>public.png</string><string>org.webmproject.webp</string><string>public.avif</string><string>com.microsoft.bmp</string><string>com.truevision.tga-image</string><string>public.camera-raw-image</string></array>
+</dict><dict>
+<key>CFBundleTypeName</key><string>Folder</string>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+<key>LSHandlerRank</key><string>None</string>
+<key>LSItemContentTypes</key><array><string>public.folder</string></array>
 </dict></array>
 </dict></plist>

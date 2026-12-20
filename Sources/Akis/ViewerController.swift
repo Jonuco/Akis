@@ -393,7 +393,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
 
     @objc func openPanel() {
         let panel = NSOpenPanel()
-        panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = true; panel.allowsMultipleSelection = false
         panel.allowedContentTypes = FolderIndex.extensions.compactMap { UTType(filenameExtension: $0) }
         panel.message = L10n.string(.openPanelMessage)
         if let url = currentURL { panel.directoryURL = url.deletingLastPathComponent() }

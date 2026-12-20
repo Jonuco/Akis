@@ -182,6 +182,8 @@ struct ViewerCoreTests {
         index.move(1); try expectEqual(index.current.lastPathComponent, "photo10.JPG")
         index.move(1); try expectEqual(index.position, 2)
         index.move(-100); try expectEqual(index.position, 0)
+        let folder = try FolderIndex(opening: dir)
+        try expectEqual(folder.current.lastPathComponent, "photo1.webp")
         let hidden = try FolderIndex(opening: dir.appendingPathComponent(".hidden.jpg"))
         try expectEqual(hidden.current.lastPathComponent, ".hidden.jpg")
         try expectEqual(hidden.files.count, 4)

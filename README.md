@@ -2,6 +2,12 @@
 
 A lightweight, native Swift/AppKit still-photo viewer for **macOS 15.0+** (including 15.8), built as a Universal binary for both **Intel (`x86_64`)** and **Apple Silicon (`arm64`)** Macs.
 
+<p align="center">
+  <a href="https://github.com/Jonuco/Akis/releases/latest"><img src="https://img.shields.io/github/v/release/Jonuco/Akis?label=Download%20for%20macOS&style=for-the-badge" alt="Download the latest Akis release for macOS"></a>
+</p>
+
+**[⬇ Download the latest release](https://github.com/Jonuco/Akis/releases/latest)**: get `Akis-<version>-macos-universal.dmg`, open it and drag **Akis.app** into **Applications**. The universal build runs natively on Intel and Apple Silicon, and is signed with Developer ID and notarized by Apple.
+
 ## Screenshots
 
 ### Viewer & Customizable Info Overlay
@@ -35,7 +41,7 @@ Most macOS image viewers rely on Apple's `ImageIO` / `CGImageSource` / Quick Loo
 - **Fast RAW:** The fit view shows the camera's embedded JPEG preview when it is large enough, otherwise a 2×2-binned half-size decode (no demosaic). Clicking to 100% demosaics the full sensor (AHD) on demand; export and print also use the full decode.
 - **Color Management & HDR Support:** Honors embedded ICC profiles (JPEG, PNG `iCCP`, WebP `ICCP`, AVIF) and CICP tags (PNG `cICP`, AVIF `nclx`), plus ISO 21496-1 / Ultra HDR gain maps in JPEG and AVIF. Displays true Extended Dynamic Range (EDR) on HDR screens (configurable in Settings) and tone-maps cleanly to SDR displays.
 - **Accurate Geometry:** Applies EXIF orientation (JPEG, WebP & camera RAW) and AVIF container transforms (crop, rotation, mirror) before display.
-- **Natural Folder Browsing & Preloading:** Open one photo via `⌘O`, drag-and-drop, Finder **Open With → Akis**, or CLI; browse all supported images in the same folder in natural sort order (`photo2` before `photo10`) with configurable preloading of `0–10` photos on each side of the current one.
+- **Natural Folder Browsing & Preloading:** Open a photo or a whole folder (starts at its first photo) via `⌘O`, drag-and-drop onto the window or Dock icon, Finder **Open With → Akis**, or CLI; browse all supported images in the same folder in natural sort order (`photo2` before `photo10`) with configurable preloading of `0–10` photos on each side of the current one.
 - **Detail Inspection & Cursor Zoom:** Click anywhere on a photo to zoom to your configured target zoom (`100%–800%`) anchored at the clicked pixel, or hold `⌘` and scroll to zoom smoothly at the cursor. Includes a floating zoom HUD, an interactive minimap, and bounded mouse panning.
 - **Lightroom-Style Info Overlay:** Toggle a translucent top-left HUD (`I` or `⌘I`) displaying up to 3 customizable fields (file name, dimensions, file size, date taken, camera, lens, exposure summary, shutter speed, aperture, ISO, focal length) parsed directly in Swift without `ImageIO`.
 - **Configurable Transitions:** Choose **None**, **Fade** (220 ms cross-dissolve), **Slide Left / Right**, or **Slide Up / Down** in Settings. Automatically disabled when macOS **Reduce Motion** is enabled.
@@ -48,7 +54,7 @@ Most macOS image viewers rely on Apple's `ImageIO` / `CGImageSource` / Quick Loo
 
 | Action | Shortcut / Gesture |
 | --- | --- |
-| Open photo | `⌘O` or toolbar folder button (or drag & drop) |
+| Open photo or folder | `⌘O` or toolbar folder button (or drag & drop) |
 | Reveal in Finder | `⇧⌘R`, toolbar button, or context menu |
 | Copy image to clipboard | `⌘C`, Edit menu, or context menu |
 | Move photo to Trash | `⌘⌫` or File menu; Undo with `⌘Z` or from the toast (confirmation and auto-advance in Settings) |

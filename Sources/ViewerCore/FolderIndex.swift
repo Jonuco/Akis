@@ -6,7 +6,17 @@ public struct FolderIndex: Sendable {
     public private(set) var files: [URL]
     public private(set) var position: Int
     public var current: URL { files[position] }
-    public init(opening url: URL) throws {
+    public init(opening requested: URL) throws {
+        var url = requested
+        if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+            // A folder opens at its first photo in natural order.
+            let dir = requested.resolvingSymlinksInPath().standardizedFileURL
+            let first = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])
+                .filter { Self.extensions.contains($0.pathExtension.lowercased()) && (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
+                .min { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+            guard let first else { throw ViewerError.localized(.errorFolderHasNoPhotos) }
+            url = first
+        }
         let parent = url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
         let selected = parent.appendingPathComponent(url.lastPathComponent)
         guard Self.extensions.contains(selected.pathExtension.lowercased()) else {

@@ -187,6 +187,7 @@ public enum L10n {
         // ViewerCore Errors
         case errorUnsupportedFormat
         case errorFileMissing
+        case errorFolderHasNoPhotos
         case errorFileEmptyOrTooLarge
         case errorCannotDecodeImage
         case errorCannotCreateBitmap
@@ -389,6 +390,7 @@ public enum L10n {
 
             .errorUnsupportedFormat: "Unsupported format. Choose JPEG, PNG, WebP, AVIF, BMP, TGA, or camera RAW.",
             .errorFileMissing: "The selected file no longer exists.",
+            .errorFolderHasNoPhotos: "The folder contains no supported photos.",
             .errorFileEmptyOrTooLarge: "File is empty or exceeds 128 MiB.",
             .errorCannotDecodeImage: "Cannot decode the image. The file may be damaged, unsupported, or too large.",
             .errorCannotCreateBitmap: "Cannot create the image bitmap.",
@@ -530,6 +532,7 @@ public enum L10n {
 
             .errorUnsupportedFormat: "Nicht unterstütztes Format. Wählen Sie JPEG, PNG, WebP, AVIF, BMP, TGA oder Kamera-RAW.",
             .errorFileMissing: "Die ausgewählte Datei existiert nicht mehr.",
+            .errorFolderHasNoPhotos: "Der Ordner enthält keine unterstützten Fotos.",
             .errorFileEmptyOrTooLarge: "Datei ist leer oder überschreitet 128 MiB.",
             .errorCannotDecodeImage: "Das Bild kann nicht dekodiert werden. Die Datei ist möglicherweise beschädigt, nicht unterstützt oder zu groß.",
             .errorCannotCreateBitmap: "Bild-Bitmap kann nicht erstellt werden.",
@@ -671,6 +674,7 @@ public enum L10n {
 
             .errorUnsupportedFormat: "Format non pris en charge. Choisissez JPEG, PNG, WebP, AVIF, BMP, TGA ou RAW d’appareil photo.",
             .errorFileMissing: "Le fichier sélectionné n’existe plus.",
+            .errorFolderHasNoPhotos: "Le dossier ne contient aucune photo prise en charge.",
             .errorFileEmptyOrTooLarge: "Le fichier est vide ou dépasse 128 Mio.",
             .errorCannotDecodeImage: "Impossible de décoder l’image. Le fichier est peut-être endommagé, non pris en charge ou trop volumineux.",
             .errorCannotCreateBitmap: "Impossible de créer le bitmap de l’image.",
@@ -812,6 +816,7 @@ public enum L10n {
 
             .errorUnsupportedFormat: "Formato no compatible. Elige JPEG, PNG, WebP, AVIF, BMP, TGA o RAW de cámara.",
             .errorFileMissing: "El archivo seleccionado ya no existe.",
+            .errorFolderHasNoPhotos: "La carpeta no contiene fotos compatibles.",
             .errorFileEmptyOrTooLarge: "El archivo está vacío o supera los 128 MiB.",
             .errorCannotDecodeImage: "No se puede decodificar la imagen. El archivo puede estar dañado, no ser compatible o ser demasiado grande.",
             .errorCannotCreateBitmap: "No se puede crear el mapa de bits de la imagen.",
@@ -953,6 +958,7 @@ public enum L10n {
 
             .errorUnsupportedFormat: "Nieobsługiwany format. Wybierz JPEG, PNG, WebP, AVIF, BMP, TGA lub RAW z aparatu.",
             .errorFileMissing: "Wybrany plik już nie istnieje.",
+            .errorFolderHasNoPhotos: "Folder nie zawiera obsługiwanych zdjęć.",
             .errorFileEmptyOrTooLarge: "Plik jest pusty lub przekracza 128 MiB.",
             .errorCannotDecodeImage: "Nie można zdekodować obrazu. Plik może być uszkodzony, nieobsługiwany lub zbyt duży.",
             .errorCannotCreateBitmap: "Nie można utworzyć mapy bitowej obrazu.",
@@ -1094,6 +1100,7 @@ public enum L10n {
 
             .errorUnsupportedFormat: "Nepalaikomas formatas. Pasirinkite JPEG, PNG, WebP, AVIF, BMP, TGA arba fotoaparato RAW.",
             .errorFileMissing: "Pasirinktas failas nebeegzistuoja.",
+            .errorFolderHasNoPhotos: "Aplanke nėra palaikomų nuotraukų.",
             .errorFileEmptyOrTooLarge: "Failas tuščias arba viršija 128 MiB.",
             .errorCannotDecodeImage: "Nepavyko iškoduoti nuotraukos. Failas gali būti sugadintas, nepalaikomas arba per didelis.",
             .errorCannotCreateBitmap: "Nepavyko sukurti vaizdo rastrinio žemėlapio.",
@@ -1235,6 +1242,7 @@ public enum L10n {
 
             .errorUnsupportedFormat: "Niet-ondersteund formaat. Kies JPEG, PNG, WebP, AVIF, BMP, TGA of camera-RAW.",
             .errorFileMissing: "Het geselecteerde bestand bestaat niet meer.",
+            .errorFolderHasNoPhotos: "De map bevat geen ondersteunde foto’s.",
             .errorFileEmptyOrTooLarge: "Bestand is leeg of groter dan 128 MiB.",
             .errorCannotDecodeImage: "De afbeelding kan niet worden gedecodeerd. Het bestand is mogelijk beschadigd, niet ondersteund of te groot.",
             .errorCannotCreateBitmap: "Kan de afbeeldingsbitmap niet maken.",
@@ -1376,6 +1384,7 @@ public enum L10n {
 
             .errorUnsupportedFormat: "Непідтримуваний формат. Виберіть JPEG, PNG, WebP, AVIF, BMP, TGA або RAW з камери.",
             .errorFileMissing: "Вибраний файл більше не існує.",
+            .errorFolderHasNoPhotos: "Тека не містить підтримуваних фото.",
             .errorFileEmptyOrTooLarge: "Файл порожній або перевищує 128 МіБ.",
             .errorCannotDecodeImage: "Не вдалося декодувати зображення. Файл може бути пошкодженим, непідтримуваним або завеликим.",
             .errorCannotCreateBitmap: "Не вдалося створити растрове зображення.",
