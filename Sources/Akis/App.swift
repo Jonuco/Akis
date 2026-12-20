@@ -49,10 +49,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         printItem.target = viewer
         let reveal = file.addItem(withTitle: L10n.string(.menuRevealInFinder), action: #selector(ViewerController.revealInFinder), keyEquivalent: "r")
         reveal.keyEquivalentModifierMask = [.command, .shift]; reveal.target = viewer
+        let trash = file.addItem(withTitle: L10n.string(.menuMoveToTrash), action: #selector(ViewerController.moveToTrash), keyEquivalent: "\u{8}")
+        trash.target = viewer
         file.addItem(.separator())
         file.addItem(withTitle: L10n.string(.menuCloseWindow), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         fileItem.submenu = file; main.addItem(fileItem)
         let editItem = NSMenuItem(); let edit = NSMenu(title: L10n.string(.menuEdit))
+        let undo = edit.addItem(withTitle: L10n.string(.toastUndo), action: #selector(ViewerController.undoTrash), keyEquivalent: "z"); undo.target = viewer
+        edit.addItem(.separator())
         let copy = edit.addItem(withTitle: L10n.string(.menuCopyImage), action: #selector(ViewerController.copyImage), keyEquivalent: "c"); copy.target = viewer
         editItem.submenu = edit; main.addItem(editItem)
         let viewItem = NSMenuItem(); let view = NSMenu(title: L10n.string(.menuView))

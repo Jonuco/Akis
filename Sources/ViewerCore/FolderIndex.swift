@@ -2,7 +2,7 @@ import Foundation
 
 public struct FolderIndex: Sendable {
     public static let extensions: Set<String> = ["jpg", "jpeg", "jfif", "png", "webp", "avif", "bmp", "tga"]
-    public let files: [URL]
+    public private(set) var files: [URL]
     public private(set) var position: Int
     public var current: URL { files[position] }
     public init(opening url: URL) throws {
@@ -26,6 +26,14 @@ public struct FolderIndex: Sendable {
     }
     public mutating func move(_ offset: Int) {
         position = min(max(position + offset, 0), files.count - 1)
+    }
+    /// Drops a file (e.g. moved to Trash); position lands on the file that followed it, or the new last one.
+    /// Returns false when the folder is now empty and `current` must not be read.
+    public mutating func remove(at index: Int) -> Bool {
+        guard files.indices.contains(index) else { return !files.isEmpty }
+        files.remove(at: index)
+        position = max(0, min(index, files.count - 1))
+        return !files.isEmpty
     }
 }
 public enum ViewerError: LocalizedError, Sendable {

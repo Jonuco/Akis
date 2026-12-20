@@ -14,6 +14,8 @@ final class ViewerSettings {
         static let hdrDisplayEnabled = "hdrDisplayEnabled"
         static let infoOverlayVisible = "infoOverlayVisible"
         static let overlaySlots = "overlaySlots"
+        static let confirmTrash = "confirmTrash"
+        static let autoAdvanceAfterTrash = "autoAdvanceAfterTrash"
     }
 
     static let preloadRange = 0...10
@@ -100,6 +102,16 @@ final class ViewerSettings {
             UserDefaults.standard.set(newValue, forKey: Keys.hdrDisplayEnabled)
             onSettingsChanged?()
         }
+    }
+
+    var confirmTrash: Bool {
+        get { UserDefaults.standard.object(forKey: Keys.confirmTrash) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: Keys.confirmTrash) }
+    }
+
+    var autoAdvanceAfterTrash: Bool {
+        get { UserDefaults.standard.object(forKey: Keys.autoAdvanceAfterTrash) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: Keys.autoAdvanceAfterTrash) }
     }
 
     var infoOverlayVisible: Bool {
@@ -191,6 +203,12 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
     private let hdrDisplayCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let hdrDisplayHint = NSTextField(labelWithString: "")
 
+    private let confirmTrashCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let confirmTrashHint = NSTextField(labelWithString: "")
+
+    private let autoAdvanceCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let autoAdvanceHint = NSTextField(labelWithString: "")
+
     // Info Overlay tab controls
     private let overlayHint = NSTextField(labelWithString: "")
     private let lineLabels = [
@@ -213,7 +231,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
 
     init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 510, height: 440),
+            contentRect: NSRect(x: 0, y: 0, width: 510, height: 560),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -264,6 +282,12 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
         hdrDisplayCheckbox.title = L10n.string(.settingsHDRDisplayLabel)
         hdrDisplayHint.stringValue = L10n.string(.settingsHDRDisplayHint)
 
+        confirmTrashCheckbox.title = L10n.string(.settingsConfirmTrashLabel)
+        confirmTrashHint.stringValue = L10n.string(.settingsConfirmTrashHint)
+
+        autoAdvanceCheckbox.title = L10n.string(.settingsAutoAdvanceLabel)
+        autoAdvanceHint.stringValue = L10n.string(.settingsAutoAdvanceHint)
+
         overlayHint.stringValue = L10n.string(.settingsOverlayHint)
         lineLabels[0].stringValue = L10n.string(.settingsOverlayLine1Label)
         lineLabels[1].stringValue = L10n.string(.settingsOverlayLine2Label)
@@ -297,6 +321,8 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
         }
         autoHideCheckbox.state = settings.autoHideToolbar ? .on : .off
         hdrDisplayCheckbox.state = settings.hdrDisplayEnabled ? .on : .off
+        confirmTrashCheckbox.state = settings.confirmTrash ? .on : .off
+        autoAdvanceCheckbox.state = settings.autoAdvanceAfterTrash ? .on : .off
 
         let slots = settings.overlaySlots
         for (idx, popup) in linePopups.enumerated() {
@@ -435,6 +461,16 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
         hdrDisplayCheckbox.action = #selector(hdrDisplayChanged)
         configureHintLabel(hdrDisplayHint)
 
+        for (box, hint, action) in [
+            (confirmTrashCheckbox, confirmTrashHint, #selector(confirmTrashChanged)),
+            (autoAdvanceCheckbox, autoAdvanceHint, #selector(autoAdvanceChanged)),
+        ] {
+            box.font = .systemFont(ofSize: 13)
+            box.target = self
+            box.action = action
+            configureHintLabel(hint)
+        }
+
         let grid = NSGridView(views: [
             [languageLabel, languagePopup],
             [NSView(), languageHint],
@@ -448,6 +484,10 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
             [NSView(), autoHideHint],
             [NSView(), hdrDisplayCheckbox],
             [NSView(), hdrDisplayHint],
+            [NSView(), confirmTrashCheckbox],
+            [NSView(), confirmTrashHint],
+            [NSView(), autoAdvanceCheckbox],
+            [NSView(), autoAdvanceHint],
         ])
         grid.rowSpacing = 6
         grid.columnSpacing = 12
@@ -641,6 +681,14 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate {
 
     @objc private func hdrDisplayChanged() {
         ViewerSettings.shared.hdrDisplayEnabled = hdrDisplayCheckbox.state == .on
+    }
+
+    @objc private func confirmTrashChanged() {
+        ViewerSettings.shared.confirmTrash = confirmTrashCheckbox.state == .on
+    }
+
+    @objc private func autoAdvanceChanged() {
+        ViewerSettings.shared.autoAdvanceAfterTrash = autoAdvanceCheckbox.state == .on
     }
 
     @objc private func overlaySlotChanged(_ sender: NSPopUpButton) {

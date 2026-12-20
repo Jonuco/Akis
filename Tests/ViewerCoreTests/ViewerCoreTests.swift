@@ -155,6 +155,14 @@ struct ViewerCoreTests {
         let hidden = try FolderIndex(opening: dir.appendingPathComponent(".hidden.jpg"))
         try expectEqual(hidden.current.lastPathComponent, ".hidden.jpg")
         try expectEqual(hidden.files.count, 4)
+        var trash = try FolderIndex(opening: dir.appendingPathComponent("photo2.avif"))
+        try expectEqual(trash.remove(at: 1), true)
+        try expectEqual(trash.current.lastPathComponent, "photo10.JPG")
+        try expectEqual(trash.remove(at: 1), true)
+        try expectEqual(trash.current.lastPathComponent, "photo1.webp")
+        try expectEqual(trash.remove(at: 5), true)
+        try expectEqual(trash.remove(at: 0), false)
+        try expectEqual(trash.files.isEmpty, true)
     }
     func testNativeResolutionRetainsDetailBeyondPreviewLimit() throws {
         let url = fixture("wide.bmp")

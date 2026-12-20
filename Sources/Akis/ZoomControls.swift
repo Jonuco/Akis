@@ -338,3 +338,102 @@ final class LoadingIndicatorView: NSVisualEffectView {
         isHidden = true
     }
 }
+
+/// Bottom pill that confirms a Trash move and offers one Undo; hides itself after a few seconds.
+@MainActor
+final class ToastView: NSVisualEffectView {
+    var onAction: (() -> Void)?
+    private let label = NSTextField(labelWithString: "")
+    private let actionButton = NSButton(title: "", target: nil, action: nil)
+    private var hideTimer: Timer?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        material = .hudWindow
+        blendingMode = .withinWindow
+        state = .active
+        wantsLayer = true
+        layer?.cornerRadius = 18
+        layer?.masksToBounds = true
+        layer?.borderWidth = 1
+        layer?.borderColor = NSColor.white.withAlphaComponent(0.16).cgColor
+        isHidden = true
+        alphaValue = 0
+        setAccessibilityRole(.group)
+
+        label.font = .systemFont(ofSize: 12.5, weight: .medium)
+        label.textColor = .labelColor
+        label.lineBreakMode = .byTruncatingMiddle
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        actionButton.isBordered = false
+        actionButton.target = self
+        actionButton.action = #selector(handleAction)
+        actionButton.setContentHuggingPriority(.required, for: .horizontal)
+        actionButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let stack = NSStackView(views: [label, actionButton])
+        stack.orientation = .horizontal
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(equalToConstant: 36),
+            widthAnchor.constraint(lessThanOrEqualToConstant: 460),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unsupported") }
+
+    func show(message: String, actionTitle: String?, duration: TimeInterval = 6) {
+        label.stringValue = message
+        actionButton.isHidden = actionTitle == nil
+        actionButton.attributedTitle = NSAttributedString(string: actionTitle ?? "", attributes: [
+            .font: NSFont.systemFont(ofSize: 12.5, weight: .semibold),
+            .foregroundColor: NSColor.controlAccentColor,
+        ])
+        actionButton.setAccessibilityLabel(actionTitle)
+        isHidden = false
+        fade(to: 1)
+        NSAccessibility.post(element: self, notification: .announcementRequested,
+                             userInfo: [.announcement: message, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        hideTimer?.invalidate()
+        let timer = Timer(timeInterval: duration, repeats: false) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.dismiss() }
+        }
+        hideTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    func dismiss() {
+        hideTimer?.invalidate()
+        hideTimer = nil
+        fade(to: 0)
+    }
+
+    private func fade(to alpha: CGFloat) {
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            alphaValue = alpha
+            hideIfTransparent()
+            return
+        }
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.2
+            animator().alphaValue = alpha
+        }, completionHandler: { [weak self] in
+            Task { @MainActor [weak self] in self?.hideIfTransparent() }
+        })
+    }
+
+    private func hideIfTransparent() {
+        if alphaValue == 0 { isHidden = true }
+    }
+
+    @objc private func handleAction() {
+        dismiss()
+        onAction?()
+    }
+}

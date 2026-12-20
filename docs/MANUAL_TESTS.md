@@ -40,5 +40,9 @@ Record OS, architecture, GPU, application build and outcomes in VALIDATION.md.
 15. Zoom, immediately return to fit, navigate or open another folder while detail
     is loading. No stale detail may replace the new photo or restore zoom.
     Repeat across photos; full-resolution bitmaps should be released on fit.
+16. In a copied test folder press ⌘⌫: with confirmation on, a sheet asks first
+    ("Don't ask again" turns the setting off). The photo goes to the Trash, a toast
+    appears; Undo (toast or ⌘Z) restores it and shows it. With auto-advance off, an empty view
+    stays and ← / → load the neighbours. Trash the last remaining photo too.
 
 No claims of passing are implied by this checklist.

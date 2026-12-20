@@ -50,6 +50,7 @@ Most macOS image viewers rely on Apple's `ImageIO` / `CGImageSource` / Quick Loo
 | Open photo | `⌘O` or toolbar folder button (or drag & drop) |
 | Reveal in Finder | `⇧⌘R`, toolbar button, or context menu |
 | Copy image to clipboard | `⌘C`, Edit menu, or context menu |
+| Move photo to Trash | `⌘⌫` or File menu; Undo with `⌘Z` or from the toast (confirmation and auto-advance in Settings) |
 | Previous / Next photo | `←` / `→` or toolbar arrows (`Space` advances forward) |
 | Zoom at cursor | Single click on photo, or `⌘` + scroll wheel |
 | Zoom In / Out / Fit / 100% / Default | `⌘+` (`+`) / `⌘-` (`-`) / `⌘0` (`0`, `Esc`) / `⌘1` / `⌘2` |

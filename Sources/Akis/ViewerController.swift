@@ -43,6 +43,12 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     private let minimap = MinimapView(frame: .zero)
     private let infoOverlay = InfoOverlayView(frame: .zero)
     private let loadingIndicator = LoadingIndicatorView(frame: .zero)
+    private let toast = ToastView(frame: .zero)
+    /// Last photo moved to Trash, kept only so the toast's Undo can move it back.
+    private var lastTrashed: (original: URL, trashed: URL)?
+    /// Set while the view is empty after a Trash move without auto-advance: the removed file's former index.
+    private var trashGapIndex: Int?
+    private var currentURL: URL? { trashGapIndex == nil ? index?.current : nil }
 
     nonisolated(unsafe) private var mouseMonitor: Any?
     nonisolated(unsafe) private var screenObservers: [NSObjectProtocol] = []
@@ -140,6 +146,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         zoomOverlay.onZoomOut = { [weak self] in self?.zoomOut() }
         zoomOverlay.onResetZoom = { [weak self] in self?.resetZoom() }
         minimap.onPanToNormalizedCenter = { [weak self] in self?.canvas.panToNormalizedCenter($0) }
+        toast.onAction = { [weak self] in self?.undoTrash() }
     }
 
     private func button(_ symbol: String, _ title: String, _ action: Selector) -> NSButton {
@@ -201,7 +208,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         minimap.isHidden = true
         infoOverlay.isHidden = true
 
-        [canvas, infoOverlay, loadingIndicator, zoomOverlay, minimap, toolbarContainer].forEach {
+        [canvas, infoOverlay, loadingIndicator, zoomOverlay, minimap, toast, toolbarContainer].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             content.addSubview($0)
         }
@@ -223,6 +230,9 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
 
             zoomOverlay.centerXAnchor.constraint(equalTo: canvas.centerXAnchor),
             zoomOverlay.bottomAnchor.constraint(equalTo: canvas.bottomAnchor, constant: -18),
+
+            toast.centerXAnchor.constraint(equalTo: canvas.centerXAnchor),
+            toast.bottomAnchor.constraint(equalTo: canvas.bottomAnchor, constant: -18),
 
             minimap.trailingAnchor.constraint(equalTo: canvas.trailingAnchor, constant: -16),
             minimap.bottomAnchor.constraint(equalTo: canvas.bottomAnchor, constant: -16),
@@ -384,7 +394,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
         panel.allowedContentTypes = FolderIndex.extensions.compactMap { UTType(filenameExtension: $0) }
         panel.message = L10n.string(.openPanelMessage)
-        if let url = index?.current { panel.directoryURL = url.deletingLastPathComponent() }
+        if let url = currentURL { panel.directoryURL = url.deletingLastPathComponent() }
         panel.beginSheetModal(for: window!) { [weak self] response in
             if response == .OK, let url = panel.url { self?.open(url) }
         }
@@ -402,7 +412,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         loadingIndicator.startLoading()
         currentMetadata = nil
         updateInfoOverlay()
-        index = nil; updateControls(); status.stringValue = L10n.string(.statusReadingFolder)
+        index = nil; trashGapIndex = nil; updateControls(); status.stringValue = L10n.string(.statusReadingFolder)
         queue.addOperation { [weak self] in
             let result = Result { try FolderIndex(opening: url) }
             Task { @MainActor [weak self] in
@@ -423,6 +433,14 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
 
     func navigate(_ offset: Int) {
         guard var folder = index else { return }
+        if let gap = trashGapIndex {
+            // The empty view sits between files[gap - 1] and files[gap].
+            let target = offset > 0 ? min(gap, folder.files.count - 1) : max(gap - 1, 0)
+            folder.move(target - folder.position)
+            lastNavigationDirection = offset >= 0 ? 1 : -1
+            index = folder; load()
+            return
+        }
         let old = folder.position
         folder.move(offset)
         guard old != folder.position else { return }
@@ -434,6 +452,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         guard let folder = index else { return }
         generation += 1
         let request = generation, url = folder.current
+        trashGapIndex = nil
         queue.cancelAllOperations()
         preloadOperations.removeAll()
         canvas.prepareForLoading()
@@ -561,7 +580,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         detailOperation?.cancel()
         detailOperation = nil
         updateZoomUI()
-        guard zoomed, canvas.needsFullResolution, let url = index?.current else { return }
+        guard zoomed, canvas.needsFullResolution, let url = currentURL else { return }
         let request = detailRequest, imageRequest = generation
         updateZoomUI()
         let operation = BlockOperation { [weak self] in
@@ -589,8 +608,14 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     }
 
     private func updateControls() {
-        let hasPhoto = index?.current != nil
+        let hasPhoto = currentURL != nil
         revealInFinderButton.isEnabled = hasPhoto
+        if let gap = trashGapIndex, let index {
+            previousButton.isEnabled = gap > 0
+            nextButton.isEnabled = gap < index.files.count
+            count.stringValue = "– / \(index.files.count)"
+            return
+        }
         previousButton.isEnabled = (index?.position ?? 0) > 0
         nextButton.isEnabled = index.map { $0.position < $0.files.count - 1 } ?? false
         count.stringValue = index.map { "\($0.position + 1) / \($0.files.count)" } ?? "—"
@@ -666,8 +691,94 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     }
 
     @objc func revealInFinder() {
-        guard let url = index?.current else { return }
+        guard let url = currentURL else { return }
         NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    // MARK: - Trash
+
+    @objc func moveToTrash() {
+        guard let url = currentURL, let window else { return }
+        guard ViewerSettings.shared.confirmTrash else { performTrash(url); return }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.format(.trashConfirmTitleFormat, url.lastPathComponent)
+        alert.informativeText = L10n.string(.trashConfirmMessage)
+        alert.addButton(withTitle: L10n.string(.menuMoveToTrash))
+        alert.addButton(withTitle: L10n.string(.exportCancelButton))
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = L10n.string(.trashDontAskAgain)
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard let self, response == .alertFirstButtonReturn else { return }
+            if alert.suppressionButton?.state == .on {
+                ViewerSettings.shared.confirmTrash = false
+                self.settingsController?.syncFromSettings()
+            }
+            self.performTrash(url)
+        }
+    }
+
+    private func performTrash(_ url: URL) {
+        guard var folder = index, currentURL == url else { return }
+        // shortcut: trashItem runs on the main actor; it is a rename on local volumes, move it to `queue` if network volumes stall.
+        var trashed: NSURL?
+        do {
+            try FileManager.default.trashItem(at: url, resultingItemURL: &trashed)
+        } catch {
+            NSSound.beep()
+            showTransientStatus(L10n.format(.statusTrashFailedFormat, error.localizedDescription), duration: 3.5)
+            return
+        }
+        lastTrashed = trashed.map { (url, $0 as URL) }
+        preloadCache.removeValue(forKey: url)
+        let message = L10n.format(.toastMovedToTrashFormat, url.lastPathComponent)
+        toast.show(message: message, actionTitle: lastTrashed == nil ? nil : L10n.string(.toastUndo))
+        let removedAt = folder.position
+        guard folder.remove(at: removedAt) else {
+            index = nil
+            showTrashPlaceholder(L10n.string(.canvasEmptyMessage), status: message)
+            return
+        }
+        index = folder
+        if ViewerSettings.shared.autoAdvanceAfterTrash {
+            lastNavigationDirection = removedAt < folder.files.count ? 1 : -1
+            load()
+        } else {
+            trashGapIndex = removedAt
+            showTrashPlaceholder(L10n.string(.canvasMovedToTrashMessage), status: message)
+        }
+    }
+
+    private func showTrashPlaceholder(_ text: String, status text2: String) {
+        generation += 1
+        queue.cancelAllOperations()
+        preloadOperations.removeAll()
+        detailOperation = nil
+        loadingIndicator.stopLoading()
+        canvas.showError(text)
+        currentMetadata = nil
+        updateInfoOverlay()
+        photoStatus = ""
+        status.stringValue = text2
+        window?.title = "Akis"
+        window?.representedURL = nil
+        updateZoomUI()
+        updateControls()
+    }
+
+    @objc func undoTrash() {
+        guard let (original, trashed) = lastTrashed else { return }
+        lastTrashed = nil
+        toast.dismiss()
+        do {
+            // moveItem never overwrites: if a file took the old name meanwhile, restoring fails and the copy stays in Trash.
+            try FileManager.default.moveItem(at: trashed, to: original)
+        } catch {
+            NSSound.beep()
+            showTransientStatus(L10n.format(.statusRestoreFailedFormat, error.localizedDescription), duration: 3.5)
+            return
+        }
+        open(original)
     }
 
     private func showTransientStatus(_ text: String, duration: TimeInterval = 2.0) {
@@ -683,7 +794,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     }
 
     @objc func exportPhoto() {
-        guard let url = index?.current, let window, canvas.displayImage != nil else { return }
+        guard let url = currentURL, let window, canvas.displayImage != nil else { return }
         let width = Int(currentOriginalSize.width) > 0 ? Int(currentOriginalSize.width) : (canvas.copyableImage?.width ?? 1)
         let height = Int(currentOriginalSize.height) > 0 ? Int(currentOriginalSize.height) : (canvas.copyableImage?.height ?? 1)
         let sheet = ExportSheetController(sourceURL: url, sourceWidth: width, sourceHeight: height) { [weak self] options in
@@ -746,7 +857,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     }
 
     @objc func printPhoto() {
-        guard let url = index?.current, let window, canvas.displayImage != nil else { return }
+        guard let url = currentURL, let window, canvas.displayImage != nil else { return }
         let requestGen = generation
         let existingFullRes = (canvas.copyableImage?.width == Int(currentOriginalSize.width)
             && canvas.copyableImage?.height == Int(currentOriginalSize.height))
@@ -815,9 +926,11 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         case #selector(copyImage):
             return canvas.copyableImage != nil
         case #selector(exportPhoto), #selector(printPhoto):
-            return index?.current != nil && canvas.displayImage != nil
-        case #selector(revealInFinder):
-            return index?.current != nil
+            return currentURL != nil && canvas.displayImage != nil
+        case #selector(undoTrash):
+            return lastTrashed != nil
+        case #selector(revealInFinder), #selector(moveToTrash):
+            return currentURL != nil
         case #selector(toggleInfoOverlay):
             menuItem.state = ViewerSettings.shared.infoOverlayVisible ? .on : .off
             return true
