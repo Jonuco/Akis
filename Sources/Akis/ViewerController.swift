@@ -17,6 +17,8 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     private var detailRequest = 0
     private var detailOperation: Operation?
     private var preloadCache: [URL: DecodedImage] = [:]
+    /// The photo on screen, handed back to the cache when navigating away so returning needs no decode.
+    private var currentDecoded: (url: URL, image: DecodedImage)?
     private var preloadOperations: [URL: Operation] = [:]
     private var settingsController: SettingsWindowController?
     private var exportSheetController: ExportSheetController?
@@ -411,6 +413,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         queue.cancelAllOperations()
         preloadOperations.removeAll()
         preloadCache.removeAll()
+        currentDecoded = nil
         canvas.prepareForLoading()
         loadingIndicator.startLoading()
         currentMetadata = nil
@@ -456,6 +459,8 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         generation += 1
         let request = generation, url = folder.current
         trashGapIndex = nil
+        if let shown = currentDecoded, shown.url != url { preloadCache[shown.url] = shown.image }
+        currentDecoded = nil
         queue.cancelAllOperations()
         preloadOperations.removeAll()
         canvas.prepareForLoading()
@@ -511,6 +516,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
             entryFrom: entryFrom
         )
         canvas.setAccessibilityLabel(url.lastPathComponent)
+        currentDecoded = (url, decoded)
         currentMetadata = decoded.metadata
         currentOriginalSize = CGSize(width: decoded.originalWidth, height: decoded.originalHeight)
         updateInfoOverlay()
@@ -534,10 +540,12 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     private func preloadWindowURLs() -> [URL] {
         guard let folder = index else { return [] }
         let count = ViewerSettings.shared.preloadCount
-        let start = folder.position + 1
-        let end = min(folder.files.count, start + count)
-        guard start < end else { return [] }
-        return Array(folder.files[start..<end])
+        guard count > 0 else { return [] }
+        // Nearest first, the browsing direction before the other side; the serial queue decodes in this order.
+        let step = lastNavigationDirection >= 0 ? 1 : -1
+        return (1...count).flatMap { [folder.position + $0 * step, folder.position - $0 * step] }
+            .filter { folder.files.indices.contains($0) }
+            .map { folder.files[$0] }
     }
 
     private func schedulePreload() {
@@ -740,6 +748,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         }
         lastTrashed = trashed.map { (url, $0 as URL) }
         preloadCache.removeValue(forKey: url)
+        currentDecoded = nil
         let message = L10n.format(.toastMovedToTrashFormat, url.lastPathComponent)
         toast.show(message: message, actionTitle: lastTrashed == nil ? nil : L10n.string(.toastUndo))
         let removedAt = folder.position
