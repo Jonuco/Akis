@@ -254,7 +254,8 @@ final class ExportSheetController: NSWindowController {
         let target = ImageExporter.targetSize(forWidth: sourceWidth, height: sourceHeight, maxDimension: selectedMaxDimension)
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
         let filename = "\(baseName).\(selectedFormat.fileExtension)"
-        let depth = selectedFormat.supportsBitDepthSelection ? "  ·  \(selectedBitDepth.rawValue)-bit" : ""
+        let depthKey: L10n.Key = selectedBitDepth == .sixteen ? .exportBitDepth16 : .exportBitDepth8
+        let depth = selectedFormat.supportsBitDepthSelection ? "  ·  \(L10n.string(depthKey))" : ""
         let quality = selectedFormat.supportsQuality ? "  ·  Q\(selectedQuality)" : ""
         outputSummaryLabel.stringValue = "\(filename)  ·  \(target.width) × \(target.height) px\(depth)\(quality)"
     }

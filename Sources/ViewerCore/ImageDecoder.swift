@@ -37,7 +37,7 @@ public enum ImageDecoder {
         }
         guard ok != 0, let pixels = raw.pixels else {
             if let pixels = raw.pixels { bi_free(pixels) }
-            throw ViewerError.message(String(decoding: error.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self))
+            throw ViewerError.localized(.errorCannotDecodeImage)
         }
 
         let iccData: Data? = if let iccPtr = raw.icc_profile, raw.icc_size > 0 {

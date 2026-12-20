@@ -124,6 +124,14 @@ struct ViewerCoreTests {
             try bytes.write(to: url)
             try expectThrows(try ImageDecoder.decode(url))
         }
+        let corruptURL = dir.appendingPathComponent("invalid.jpg")
+        try Data("not an image".utf8).write(to: corruptURL)
+        do {
+            _ = try ImageDecoder.decode(corruptURL)
+            throw CheckFailure(description: "Corrupt image unexpectedly decoded")
+        } catch ViewerError.localized(let key) {
+            try expectEqual(key, .errorCannotDecodeImage)
+        }
     }
     func testOversizedEncodedFileIsRejectedBeforeRead() throws {
         let dir = try temporaryDirectory(), url = dir.appendingPathComponent("huge.jpg")
@@ -807,7 +815,12 @@ struct ViewerCoreTests {
         for format in ExportFormat.supportedFormats {
             let outURL = dir.appendingPathComponent("out.\(format.fileExtension)")
             let opts = ExportOptions(format: format, quality: 85, tiffBitDepth: .eight, maxDimension: nil)
-            let bytesWritten = try ImageExporter.export(image: sample, to: outURL, options: opts)
+            let bytesWritten: Int
+            do {
+                bytesWritten = try ImageExporter.export(image: sample, to: outURL, options: opts)
+            } catch {
+                throw CheckFailure(description: "export \(format.rawValue) failed: \(error)")
+            }
             try expectGreater(bytesWritten, 0, format.rawValue)
             try expectTrue(FileManager.default.fileExists(atPath: outURL.path))
         }

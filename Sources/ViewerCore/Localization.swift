@@ -188,6 +188,7 @@ public enum L10n {
         case errorUnsupportedFormat
         case errorFileMissing
         case errorFileEmptyOrTooLarge
+        case errorCannotDecodeImage
         case errorCannotCreateBitmap
         case errorCannotAllocateDisplayBitmap
         case errorCannotResizeImage
@@ -376,6 +377,7 @@ public enum L10n {
             .errorUnsupportedFormat: "Unsupported format. Choose JPEG, PNG, WebP, AVIF, BMP, or TGA.",
             .errorFileMissing: "The selected file no longer exists.",
             .errorFileEmptyOrTooLarge: "File is empty or exceeds 128 MiB.",
+            .errorCannotDecodeImage: "Cannot decode the image. The file may be damaged, unsupported, or too large.",
             .errorCannotCreateBitmap: "Cannot create the image bitmap.",
             .errorCannotAllocateDisplayBitmap: "Cannot allocate the display bitmap.",
             .errorCannotResizeImage: "Cannot resize the image.",
@@ -503,6 +505,7 @@ public enum L10n {
             .errorUnsupportedFormat: "Nicht unterstütztes Format. Wählen Sie JPEG, PNG, WebP, AVIF, BMP oder TGA.",
             .errorFileMissing: "Die ausgewählte Datei existiert nicht mehr.",
             .errorFileEmptyOrTooLarge: "Datei ist leer oder überschreitet 128 MiB.",
+            .errorCannotDecodeImage: "Das Bild kann nicht dekodiert werden. Die Datei ist möglicherweise beschädigt, nicht unterstützt oder zu groß.",
             .errorCannotCreateBitmap: "Bild-Bitmap kann nicht erstellt werden.",
             .errorCannotAllocateDisplayBitmap: "Anzeige-Bitmap kann nicht zugewiesen werden.",
             .errorCannotResizeImage: "Bildgröße kann nicht geändert werden.",
@@ -630,6 +633,7 @@ public enum L10n {
             .errorUnsupportedFormat: "Format non pris en charge. Choisissez JPEG, PNG, WebP, AVIF, BMP ou TGA.",
             .errorFileMissing: "Le fichier sélectionné n’existe plus.",
             .errorFileEmptyOrTooLarge: "Le fichier est vide ou dépasse 128 Mio.",
+            .errorCannotDecodeImage: "Impossible de décoder l’image. Le fichier est peut-être endommagé, non pris en charge ou trop volumineux.",
             .errorCannotCreateBitmap: "Impossible de créer le bitmap de l’image.",
             .errorCannotAllocateDisplayBitmap: "Impossible d’allouer le bitmap d’affichage.",
             .errorCannotResizeImage: "Impossible de redimensionner l’image.",
@@ -757,6 +761,7 @@ public enum L10n {
             .errorUnsupportedFormat: "Formato no compatible. Elige JPEG, PNG, WebP, AVIF, BMP o TGA.",
             .errorFileMissing: "El archivo seleccionado ya no existe.",
             .errorFileEmptyOrTooLarge: "El archivo está vacío o supera los 128 MiB.",
+            .errorCannotDecodeImage: "No se puede decodificar la imagen. El archivo puede estar dañado, no ser compatible o ser demasiado grande.",
             .errorCannotCreateBitmap: "No se puede crear el mapa de bits de la imagen.",
             .errorCannotAllocateDisplayBitmap: "No se puede asignar el mapa de bits de visualización.",
             .errorCannotResizeImage: "No se puede cambiar el tamaño de la imagen.",
@@ -884,6 +889,7 @@ public enum L10n {
             .errorUnsupportedFormat: "Nieobsługiwany format. Wybierz JPEG, PNG, WebP, AVIF, BMP lub TGA.",
             .errorFileMissing: "Wybrany plik już nie istnieje.",
             .errorFileEmptyOrTooLarge: "Plik jest pusty lub przekracza 128 MiB.",
+            .errorCannotDecodeImage: "Nie można zdekodować obrazu. Plik może być uszkodzony, nieobsługiwany lub zbyt duży.",
             .errorCannotCreateBitmap: "Nie można utworzyć mapy bitowej obrazu.",
             .errorCannotAllocateDisplayBitmap: "Nie można przydzielić mapy bitowej ekranu.",
             .errorCannotResizeImage: "Nie można zmienić rozmiaru obrazu.",
@@ -1011,6 +1017,7 @@ public enum L10n {
             .errorUnsupportedFormat: "Nepalaikomas formatas. Pasirinkite JPEG, PNG, WebP, AVIF, BMP arba TGA.",
             .errorFileMissing: "Pasirinktas failas nebeegzistuoja.",
             .errorFileEmptyOrTooLarge: "Failas tuščias arba viršija 128 MiB.",
+            .errorCannotDecodeImage: "Nepavyko iškoduoti nuotraukos. Failas gali būti sugadintas, nepalaikomas arba per didelis.",
             .errorCannotCreateBitmap: "Nepavyko sukurti vaizdo rastrinio žemėlapio.",
             .errorCannotAllocateDisplayBitmap: "Nepavyko skirti atvaizdavimo rastrinio žemėlapio.",
             .errorCannotResizeImage: "Nepavyko pakeisti vaizdo dydžio.",
@@ -1138,6 +1145,7 @@ public enum L10n {
             .errorUnsupportedFormat: "Niet-ondersteund formaat. Kies JPEG, PNG, WebP, AVIF, BMP of TGA.",
             .errorFileMissing: "Het geselecteerde bestand bestaat niet meer.",
             .errorFileEmptyOrTooLarge: "Bestand is leeg of groter dan 128 MiB.",
+            .errorCannotDecodeImage: "De afbeelding kan niet worden gedecodeerd. Het bestand is mogelijk beschadigd, niet ondersteund of te groot.",
             .errorCannotCreateBitmap: "Kan de afbeeldingsbitmap niet maken.",
             .errorCannotAllocateDisplayBitmap: "Kan de weergavebitmap niet toewijzen.",
             .errorCannotResizeImage: "Kan de afbeeldingsgrootte niet wijzigen.",
@@ -1265,6 +1273,7 @@ public enum L10n {
             .errorUnsupportedFormat: "Непідтримуваний формат. Виберіть JPEG, PNG, WebP, AVIF, BMP або TGA.",
             .errorFileMissing: "Вибраний файл більше не існує.",
             .errorFileEmptyOrTooLarge: "Файл порожній або перевищує 128 МіБ.",
+            .errorCannotDecodeImage: "Не вдалося декодувати зображення. Файл може бути пошкодженим, непідтримуваним або завеликим.",
             .errorCannotCreateBitmap: "Не вдалося створити растрове зображення.",
             .errorCannotAllocateDisplayBitmap: "Не вдалося виділити растрове зображення для показу.",
             .errorCannotResizeImage: "Не вдалося змінити розмір зображення.",

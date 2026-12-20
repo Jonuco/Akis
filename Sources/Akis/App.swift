@@ -6,6 +6,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var viewer: ViewerController?
     private var pendingURL: URL?
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Migrate saved preferences before any controls resolve their language.
+        _ = ViewerSettings.shared
         let viewer = ViewerController()
         self.viewer = viewer
         ViewerSettings.shared.onLanguageChanged = { [weak self, weak viewer] in
