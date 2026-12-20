@@ -21,7 +21,7 @@ Most macOS image viewers rely on Apple's `ImageIO` / `CGImageSource` / Quick Loo
 
 **Akis** takes a focused, self-contained approach:
 
-- **100% CPU-side image decoding** using pinned, checksum-verified open-source C codecs (`stb_image` for JPEG/PNG/BMP/TGA, `libwebp` for WebP, and `libavif` + `libaom` for AVIF).
+- **100% CPU-side image decoding** using pinned, checksum-verified open-source C codecs (`stb_image` for JPEG/PNG/BMP/TGA, `libwebp` for WebP, `libavif` + `libaom` for AVIF, and `LibRaw` for camera RAW).
 - **No `ImageIO`, `CGImageSource`, `NSImage(contentsOf:)`, Quick Look, Core Image, Metal, or VideoToolbox** in the decoding path.
 - **Non-layer-backed AppKit rendering** (`NSView` + CoreGraphics bitmap contexts) with no continuous animation loop and no unbounded image cache.
 - **Pixel-accurate 100% inspection** where one source pixel maps to exactly one physical backing display pixel (including Retina and external monitors), decoded on demand and released immediately when zooming out or navigating.
@@ -31,9 +31,10 @@ Most macOS image viewers rely on Apple's `ImageIO` / `CGImageSource` / Quick Loo
 
 ## Features
 
-- **Supported Formats:** Static **JPEG** (`.jpg`, `.jpeg`, `.jfif`), **PNG** (`.png`), **WebP** (`.webp`), **AVIF** (`.avif`), plus **BMP** (`.bmp`) and **TGA** (`.tga`), including 10/12/16-bit depth.
+- **Supported Formats:** Static **JPEG** (`.jpg`, `.jpeg`, `.jfif`), **PNG** (`.png`), **WebP** (`.webp`), **AVIF** (`.avif`), plus **BMP** (`.bmp`) and **TGA** (`.tga`), including 10/12/16-bit depth, and **camera RAW** (`.dng`, `.cr2`, `.cr3`, `.crw`, `.nef`, `.nrw`, `.arw`, `.srf`, `.sr2`, `.raf`, `.orf`, `.rw2`, `.rwl`, `.raw`, `.pef`, `.srw`, `.3fr`, `.fff`, `.iiq`, `.erf`, `.mrw`, `.mos`, `.kdc`, `.dcr`).
+- **Fast RAW:** The fit view shows the camera's embedded JPEG preview when it is large enough, otherwise a 2×2-binned half-size decode (no demosaic). Clicking to 100% demosaics the full sensor (AHD) on demand; export and print also use the full decode.
 - **Color Management & HDR Support:** Honors embedded ICC profiles (JPEG, PNG `iCCP`, WebP `ICCP`, AVIF) and CICP tags (PNG `cICP`, AVIF `nclx`), plus ISO 21496-1 / Ultra HDR gain maps in JPEG and AVIF. Displays true Extended Dynamic Range (EDR) on HDR screens (configurable in Settings) and tone-maps cleanly to SDR displays.
-- **Accurate Geometry:** Applies EXIF orientation (JPEG & WebP) and AVIF container transforms (crop, rotation, mirror) before display.
+- **Accurate Geometry:** Applies EXIF orientation (JPEG, WebP & camera RAW) and AVIF container transforms (crop, rotation, mirror) before display.
 - **Natural Folder Browsing & Preloading:** Open one photo via `⌘O`, drag-and-drop, Finder **Open With → Akis**, or CLI; browse all supported images in the same folder in natural sort order (`photo2` before `photo10`) with configurable preloading of `0–10` photos on each side of the current one.
 - **Detail Inspection & Cursor Zoom:** Click anywhere on a photo to zoom to your configured target zoom (`100%–800%`) anchored at the clicked pixel, or hold `⌘` and scroll to zoom smoothly at the cursor. Includes a floating zoom HUD, an interactive minimap, and bounded mouse panning.
 - **Lightroom-Style Info Overlay:** Toggle a translucent top-left HUD (`I` or `⌘I`) displaying up to 3 customizable fields (file name, dimensions, file size, date taken, camera, lens, exposure summary, shutter speed, aperture, ISO, focal length) parsed directly in Swift without `ImageIO`.
@@ -102,14 +103,15 @@ AGENTS.md                 Contributor & coding-agent architectural contract
 
 ### Current Scope & Limitations
 
-- **Still images only:** HEIC, TIFF, RAW, GIF, and animated WebP/AVIF playback are out of scope (animated WebP/AVIF files may be rejected).
+- **Camera RAW:** Rendered with LibRaw defaults (camera white balance, auto brightness, sRGB, 8-bit) — a quick look, not a RAW editor. Lossy DNG (needs libjpeg), JPEG XL DNG, Sigma X3F, and files above 128 MiB are unsupported; the full-resolution decode is limited to 64 megapixels (larger sensors still show the preview). Embedded previews are rotated by the RAW orientation; the fit view of a RAW may differ slightly in color from the 100% view.
+- **Still images only:** HEIC, TIFF, GIF, and animated WebP/AVIF playback are out of scope (animated WebP/AVIF files may be rejected).
 - **Color space & HDR:** Supports sRGB, Display P3, Rec. 2020, BT.2100 PQ/HLG, embedded ICC profiles, and ISO 21496-1 / Ultra HDR gain maps. Untagged images without an ICC profile or CICP tag default to sRGB.
 - **Safety limits:** Maximum file size is **128 MiB**, maximum decoded area is **64 megapixels**, and maximum single dimension is **32,768 px**. Decoding very large images (especially AVIF) can still temporarily use several hundred MiB to over 1 GiB of RAM.
 - **Folder snapshot:** The folder file list is captured when opening a file; reopen a file to pick up newly added files.
 
 ## Third-Party Code
 
-See [THIRD_PARTY.md](THIRD_PARTY.md) for exact pinned versions, SHA-256 checksums, and licenses of `stb_image`, `libwebp`, `libavif`, `libaom`, CMake, and NASM. All required third-party license and patent notices are bundled inside `Akis.app/Contents/Resources/Licenses/`.
+See [THIRD_PARTY.md](THIRD_PARTY.md) for exact pinned versions, SHA-256 checksums, and licenses of `stb_image`, `libwebp`, `libavif`, `libaom`, `LibRaw`, CMake, and NASM. All required third-party license and patent notices are bundled inside `Akis.app/Contents/Resources/Licenses/`.
 
 ## Contributing, Changelog & Security
 

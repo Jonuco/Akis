@@ -377,7 +377,7 @@ public enum L10n {
             .statusCannotLoadDetailFormat: "Cannot load detail: %@",
             .statusCopiedToClipboard: "Copied image to clipboard",
 
-            .canvasEmptyMessage: "Open a photo to explore its folder\nJPEG · PNG · WebP · AVIF",
+            .canvasEmptyMessage: "Open a photo to explore its folder\nJPEG · PNG · WebP · AVIF · BMP · TGA · RAW",
             .canvasAccessibilityLabel: "Photo viewer",
             .canvasTooltip: "Click: 100% / fit · Scroll / drag when zoomed: pan · Esc: fit · Double click: full screen",
 
@@ -387,7 +387,7 @@ public enum L10n {
             .zoomFitTooltip: "Fit to Window (⌘0 / Esc)",
             .minimapTooltip: "Drag to pan zoomed image",
 
-            .errorUnsupportedFormat: "Unsupported format. Choose JPEG, PNG, WebP, AVIF, BMP, or TGA.",
+            .errorUnsupportedFormat: "Unsupported format. Choose JPEG, PNG, WebP, AVIF, BMP, TGA, or camera RAW.",
             .errorFileMissing: "The selected file no longer exists.",
             .errorFileEmptyOrTooLarge: "File is empty or exceeds 128 MiB.",
             .errorCannotDecodeImage: "Cannot decode the image. The file may be damaged, unsupported, or too large.",
@@ -518,7 +518,7 @@ public enum L10n {
             .statusCannotLoadDetailFormat: "Detail kann nicht geladen werden: %@",
             .statusCopiedToClipboard: "Bild in die Zwischenablage kopiert",
 
-            .canvasEmptyMessage: "Öffnen Sie ein Foto, um den Ordner zu erkunden\nJPEG · PNG · WebP · AVIF",
+            .canvasEmptyMessage: "Öffnen Sie ein Foto, um den Ordner zu erkunden\nJPEG · PNG · WebP · AVIF · BMP · TGA · RAW",
             .canvasAccessibilityLabel: "Fotobetrachter",
             .canvasTooltip: "Klick: 100% / Anpassen · Scrollen / Ziehen im Zoom: Schwenken · Esc: Anpassen · Doppelklick: Vollbild",
 
@@ -528,7 +528,7 @@ public enum L10n {
             .zoomFitTooltip: "An Fenster anpassen (⌘0 / Esc)",
             .minimapTooltip: "Ziehen zum Schwenken des gezoomten Bildes",
 
-            .errorUnsupportedFormat: "Nicht unterstütztes Format. Wählen Sie JPEG, PNG, WebP, AVIF, BMP oder TGA.",
+            .errorUnsupportedFormat: "Nicht unterstütztes Format. Wählen Sie JPEG, PNG, WebP, AVIF, BMP, TGA oder Kamera-RAW.",
             .errorFileMissing: "Die ausgewählte Datei existiert nicht mehr.",
             .errorFileEmptyOrTooLarge: "Datei ist leer oder überschreitet 128 MiB.",
             .errorCannotDecodeImage: "Das Bild kann nicht dekodiert werden. Die Datei ist möglicherweise beschädigt, nicht unterstützt oder zu groß.",
@@ -659,7 +659,7 @@ public enum L10n {
             .statusCannotLoadDetailFormat: "Impossible de charger les détails : %@",
             .statusCopiedToClipboard: "Image copiée dans le presse-papiers",
 
-            .canvasEmptyMessage: "Ouvrez une photo pour explorer son dossier\nJPEG · PNG · WebP · AVIF",
+            .canvasEmptyMessage: "Ouvrez une photo pour explorer son dossier\nJPEG · PNG · WebP · AVIF · BMP · TGA · RAW",
             .canvasAccessibilityLabel: "Visionneuse de photos",
             .canvasTooltip: "Clic : 100% / ajuster · Défiler / glisser si zoomé : déplacer · Échap : ajuster · Double-clic : plein écran",
 
@@ -669,7 +669,7 @@ public enum L10n {
             .zoomFitTooltip: "Adapter à la fenêtre (⌘0 / Échap)",
             .minimapTooltip: "Glisser pour déplacer l’image zoomée",
 
-            .errorUnsupportedFormat: "Format non pris en charge. Choisissez JPEG, PNG, WebP, AVIF, BMP ou TGA.",
+            .errorUnsupportedFormat: "Format non pris en charge. Choisissez JPEG, PNG, WebP, AVIF, BMP, TGA ou RAW d’appareil photo.",
             .errorFileMissing: "Le fichier sélectionné n’existe plus.",
             .errorFileEmptyOrTooLarge: "Le fichier est vide ou dépasse 128 Mio.",
             .errorCannotDecodeImage: "Impossible de décoder l’image. Le fichier est peut-être endommagé, non pris en charge ou trop volumineux.",
@@ -800,7 +800,7 @@ public enum L10n {
             .statusCannotLoadDetailFormat: "No se puede cargar el detalle: %@",
             .statusCopiedToClipboard: "Imagen copiada al portapapeles",
 
-            .canvasEmptyMessage: "Abre una foto para explorar su carpeta\nJPEG · PNG · WebP · AVIF",
+            .canvasEmptyMessage: "Abre una foto para explorar su carpeta\nJPEG · PNG · WebP · AVIF · BMP · TGA · RAW",
             .canvasAccessibilityLabel: "Visor de fotos",
             .canvasTooltip: "Clic: 100% / ajustar · Desplazar / arrastrar con zoom: mover · Esc: ajustar · Doble clic: pantalla completa",
 
@@ -810,7 +810,7 @@ public enum L10n {
             .zoomFitTooltip: "Ajustar a la ventana (⌘0 / Esc)",
             .minimapTooltip: "Arrastra para mover la imagen ampliada",
 
-            .errorUnsupportedFormat: "Formato no compatible. Elige JPEG, PNG, WebP, AVIF, BMP o TGA.",
+            .errorUnsupportedFormat: "Formato no compatible. Elige JPEG, PNG, WebP, AVIF, BMP, TGA o RAW de cámara.",
             .errorFileMissing: "El archivo seleccionado ya no existe.",
             .errorFileEmptyOrTooLarge: "El archivo está vacío o supera los 128 MiB.",
             .errorCannotDecodeImage: "No se puede decodificar la imagen. El archivo puede estar dañado, no ser compatible o ser demasiado grande.",
@@ -941,7 +941,7 @@ public enum L10n {
             .statusCannotLoadDetailFormat: "Nie można wczytać szczegółów: %@",
             .statusCopiedToClipboard: "Skopiowano obraz do schowka",
 
-            .canvasEmptyMessage: "Otwórz zdjęcie, aby przeglądać jego folder\nJPEG · PNG · WebP · AVIF",
+            .canvasEmptyMessage: "Otwórz zdjęcie, aby przeglądać jego folder\nJPEG · PNG · WebP · AVIF · BMP · TGA · RAW",
             .canvasAccessibilityLabel: "Przeglądarka zdjęć",
             .canvasTooltip: "Klik: 100% / dopasuj · Przewiń / przeciągnij w powiększeniu: przesuń · Esc: dopasuj · Podwójne kliknięcie: pełny ekran",
 
@@ -951,7 +951,7 @@ public enum L10n {
             .zoomFitTooltip: "Dopasuj do okna (⌘0 / Esc)",
             .minimapTooltip: "Przeciągnij, aby przesunąć powiększony obraz",
 
-            .errorUnsupportedFormat: "Nieobsługiwany format. Wybierz JPEG, PNG, WebP, AVIF, BMP lub TGA.",
+            .errorUnsupportedFormat: "Nieobsługiwany format. Wybierz JPEG, PNG, WebP, AVIF, BMP, TGA lub RAW z aparatu.",
             .errorFileMissing: "Wybrany plik już nie istnieje.",
             .errorFileEmptyOrTooLarge: "Plik jest pusty lub przekracza 128 MiB.",
             .errorCannotDecodeImage: "Nie można zdekodować obrazu. Plik może być uszkodzony, nieobsługiwany lub zbyt duży.",
@@ -1082,7 +1082,7 @@ public enum L10n {
             .statusCannotLoadDetailFormat: "Nepavyko įkelti detalių: %@",
             .statusCopiedToClipboard: "Nuotrauka nukopijuota į iškarpinę",
 
-            .canvasEmptyMessage: "Atidarykite nuotrauką, kad naršytumėte jos aplanką\nJPEG · PNG · WebP · AVIF",
+            .canvasEmptyMessage: "Atidarykite nuotrauką, kad naršytumėte jos aplanką\nJPEG · PNG · WebP · AVIF · BMP · TGA · RAW",
             .canvasAccessibilityLabel: "Nuotraukų peržiūros programa",
             .canvasTooltip: "Paspaudimas: 100% / pritaikyti · Slinkimas / vilkimas priartinus: judėti · Esc: pritaikyti · Dukart spustelėti: visas ekranas",
 
@@ -1092,7 +1092,7 @@ public enum L10n {
             .zoomFitTooltip: "Pritaikyti prie lango (⌘0 / Esc)",
             .minimapTooltip: "Vilkite, kad slinktumėte priartintą vaizdą",
 
-            .errorUnsupportedFormat: "Nepalaikomas formatas. Pasirinkite JPEG, PNG, WebP, AVIF, BMP arba TGA.",
+            .errorUnsupportedFormat: "Nepalaikomas formatas. Pasirinkite JPEG, PNG, WebP, AVIF, BMP, TGA arba fotoaparato RAW.",
             .errorFileMissing: "Pasirinktas failas nebeegzistuoja.",
             .errorFileEmptyOrTooLarge: "Failas tuščias arba viršija 128 MiB.",
             .errorCannotDecodeImage: "Nepavyko iškoduoti nuotraukos. Failas gali būti sugadintas, nepalaikomas arba per didelis.",
@@ -1223,7 +1223,7 @@ public enum L10n {
             .statusCannotLoadDetailFormat: "Kan details niet laden: %@",
             .statusCopiedToClipboard: "Afbeelding gekopieerd naar klembord",
 
-            .canvasEmptyMessage: "Open een foto om de map te verkennen\nJPEG · PNG · WebP · AVIF",
+            .canvasEmptyMessage: "Open een foto om de map te verkennen\nJPEG · PNG · WebP · AVIF · BMP · TGA · RAW",
             .canvasAccessibilityLabel: "Fotoviewer",
             .canvasTooltip: "Klik: 100% / aanpassen · Scrollen / slepen bij zoom: pannen · Esc: aanpassen · Dubbelklik: volledig scherm",
 
@@ -1233,7 +1233,7 @@ public enum L10n {
             .zoomFitTooltip: "Pas aan venster aan (⌘0 / Esc)",
             .minimapTooltip: "Sleep om het ingezoomde beeld te pannen",
 
-            .errorUnsupportedFormat: "Niet-ondersteund formaat. Kies JPEG, PNG, WebP, AVIF, BMP of TGA.",
+            .errorUnsupportedFormat: "Niet-ondersteund formaat. Kies JPEG, PNG, WebP, AVIF, BMP, TGA of camera-RAW.",
             .errorFileMissing: "Het geselecteerde bestand bestaat niet meer.",
             .errorFileEmptyOrTooLarge: "Bestand is leeg of groter dan 128 MiB.",
             .errorCannotDecodeImage: "De afbeelding kan niet worden gedecodeerd. Het bestand is mogelijk beschadigd, niet ondersteund of te groot.",
@@ -1364,7 +1364,7 @@ public enum L10n {
             .statusCannotLoadDetailFormat: "Не вдалося завантажити деталі: %@",
             .statusCopiedToClipboard: "Зображення скопійовано в буфер обміну",
 
-            .canvasEmptyMessage: "Відкрийте фото, щоб переглянути папку\nJPEG · PNG · WebP · AVIF",
+            .canvasEmptyMessage: "Відкрийте фото, щоб переглянути папку\nJPEG · PNG · WebP · AVIF · BMP · TGA · RAW",
             .canvasAccessibilityLabel: "Переглядач фото",
             .canvasTooltip: "Клік: 100% / вписати · Прокрутка / перетягування при масштабі: панорамування · Esc: вписати · Подвійний клік: повний екран",
 
@@ -1374,7 +1374,7 @@ public enum L10n {
             .zoomFitTooltip: "Вписати у вікно (⌘0 / Esc)",
             .minimapTooltip: "Перетягніть для панорамування збільшеного зображення",
 
-            .errorUnsupportedFormat: "Непідтримуваний формат. Виберіть JPEG, PNG, WebP, AVIF, BMP або TGA.",
+            .errorUnsupportedFormat: "Непідтримуваний формат. Виберіть JPEG, PNG, WebP, AVIF, BMP, TGA або RAW з камери.",
             .errorFileMissing: "Вибраний файл більше не існує.",
             .errorFileEmptyOrTooLarge: "Файл порожній або перевищує 128 МіБ.",
             .errorCannotDecodeImage: "Не вдалося декодувати зображення. Файл може бути пошкодженим, непідтримуваним або завеликим.",

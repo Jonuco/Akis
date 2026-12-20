@@ -77,4 +77,4 @@ Never commit `.cache`, `.tools`, `.deps`, `.build*`, or `dist`.
 `make debug`, `make universal`, `make verify`, `make clean`.
 Build prerequisites: Xcode Command Line Tools (Swift 6+) and python3 or CMake 3.22+.
 Only the first dependency build needs internet. `make clean` keeps dependency
-caches. To force dependency rebuild remove `.deps/<arch>/.complete-v3`.
+caches. To force dependency rebuild remove `.deps/<arch>/.complete-v4`.

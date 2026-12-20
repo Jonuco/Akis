@@ -1,6 +1,7 @@
 #include "CImageDecoder.h"
 #include <avif/avif.h>
 #include <webp/decode.h>
+#include <libraw/libraw.h>
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -785,7 +786,110 @@ uint8_t *bi_copy_avif_exif(const uint8_t *data, size_t size, size_t *tiff_size) 
     return copy;
 }
 
+// MARK: - Camera RAW (LibRaw)
+
+static int is_camera_raw(const uint8_t *p, size_t n) {
+    if (n < 16) return 0;
+    return !memcmp(p, "II*\0", 4) || !memcmp(p, "MM\0*", 4)           // DNG, CR2, NEF, ARW, PEF, SRW, ...
+        || !memcmp(p, "IIRO", 4) || !memcmp(p, "IIRS", 4)              // ORF
+        || !memcmp(p, "IIU\0", 4)                                      // RW2
+        || !memcmp(p, "FUJIFILM", 8)                                   // RAF
+        || !memcmp(p + 4, "ftypcrx ", 8)                               // CR3
+        || !memcmp(p + 6, "HEAPCCDR", 8)                               // CRW
+        || !memcmp(p, "\0MRM", 4);                                     // MRW
+}
+
+// LibRaw flip (dcraw convention) back to EXIF orientation.
+static int raw_flip_orientation(int flip) {
+    static const int map[8] = { 1, 2, 4, 3, 5, 8, 6, 7 };
+    return flip >= 0 && flip < 8 ? map[flip] : 1;
+}
+
+// Output: RGBA8 pixels owned by the caller (free), oriented as stored; *orientation still to apply.
+static int decode_camera_raw(const uint8_t *data, size_t n, uint32_t max_dim, void **pixels_out,
+                             uint32_t *w_out, uint32_t *h_out, int *orientation,
+                             uint32_t *src_w, uint32_t *src_h, char *err, size_t en) {
+    libraw_data_t *lr = libraw_init(LIBRAW_OPTIONS_NO_DATAERR_CALLBACK);
+    if (!lr) return fail(err, en, "Not enough memory.");
+    lr->rawparams.max_raw_memory_mb = 1024;
+    if (libraw_open_buffer(lr, data, n) != LIBRAW_SUCCESS || !lr->sizes.width || !lr->sizes.height) {
+        libraw_close(lr);
+        return fail(err, en, "Unsupported or damaged RAW image.");
+    }
+    uint32_t sw = lr->sizes.width, sh = lr->sizes.height;
+    int flip = lr->sizes.flip;
+    *src_w = (flip & 4) ? sh : sw;
+    *src_h = (flip & 4) ? sw : sh;
+
+    if (max_dim) {
+        // Smallest embedded JPEG that still covers the preview; it is already camera-rendered.
+        uint32_t need = (sw > sh ? sw : sh) / 2;
+        if (max_dim < need) need = max_dim;
+        int best = -1;
+        uint32_t best_long = UINT32_MAX;
+        int count = lr->thumbs_list.thumbcount;
+        if (count > LIBRAW_THUMBNAIL_MAXCOUNT) count = LIBRAW_THUMBNAIL_MAXCOUNT;
+        for (int i = 0; i < count; i++) {
+            const libraw_thumbnail_item_t *t = &lr->thumbs_list.thumblist[i];
+            uint32_t l = t->twidth > t->theight ? t->twidth : t->theight;
+            if (t->tformat == LIBRAW_INTERNAL_THUMBNAIL_JPEG && l >= need && l < best_long) { best = i; best_long = l; }
+        }
+        if (best >= 0 && libraw_unpack_thumb_ex(lr, best) == LIBRAW_SUCCESS
+            && lr->thumbnail.tformat == LIBRAW_THUMBNAIL_JPEG && lr->thumbnail.thumb
+            && lr->thumbnail.tlength > 4 && lr->thumbnail.tlength <= INT_MAX) {
+            const stbi_uc *jpg = (const stbi_uc *)lr->thumbnail.thumb;
+            int len = (int)lr->thumbnail.tlength, iw = 0, ih = 0, c = 0;
+            if (stbi_info_from_memory(jpg, len, &iw, &ih, &c) && dimensions((uint32_t)iw, (uint32_t)ih)
+                && (uint32_t)(iw > ih ? iw : ih) >= need) {
+                stbi_uc *px = stbi_load_from_memory(jpg, len, &iw, &ih, &c, 4);
+                if (px) {
+                    libraw_close(lr);
+                    *pixels_out = px;
+                    *w_out = (uint32_t)iw;
+                    *h_out = (uint32_t)ih;
+                    *orientation = raw_flip_orientation(flip);
+                    return 1;
+                }
+            }
+        }
+        lr->params.half_size = 1; // 2x2 binning: no demosaic, a quarter of the work and memory
+    }
+    lr->params.use_camera_wb = 1;
+    lr->params.output_bps = 8;
+    lr->params.user_qual = 3; // AHD; ignored for half size
+    int rc = libraw_unpack(lr);
+    if (rc == LIBRAW_SUCCESS) rc = libraw_dcraw_process(lr);
+    libraw_processed_image_t *img = rc == LIBRAW_SUCCESS ? libraw_dcraw_make_mem_image(lr, &rc) : NULL;
+    libraw_close(lr); // img is a separate allocation; drop LibRaw's raw and working buffers first
+    if (!img) return fail(err, en, rc == LIBRAW_UNSUFFICIENT_MEMORY ? "Not enough memory." : "Unsupported or damaged RAW image.");
+    uint32_t w = img->width, h = img->height;
+    if (img->type != LIBRAW_IMAGE_BITMAP || img->colors != 3 || img->bits != 8 || !dimensions(w, h)
+        || img->data_size < (unsigned)((size_t)w * h * 3u)) {
+        libraw_dcraw_clear_mem(img);
+        return fail(err, en, "Image exceeds the 64 megapixel limit.");
+    }
+    uint8_t *px = malloc((size_t)w * h * 4u);
+    if (!px) {
+        libraw_dcraw_clear_mem(img);
+        return fail(err, en, "Not enough memory.");
+    }
+    const uint8_t *s = img->data;
+    for (size_t i = 0, count = (size_t)w * h; i < count; i++, s += 3) {
+        px[i * 4] = s[0]; px[i * 4 + 1] = s[1]; px[i * 4 + 2] = s[2]; px[i * 4 + 3] = 255;
+    }
+    libraw_dcraw_clear_mem(img);
+    *pixels_out = px;
+    *w_out = w;
+    *h_out = h;
+    *orientation = 1; // LibRaw already applied the flip
+    return 1;
+}
+
 int bi_decode(const uint8_t *data, size_t n, BIImage *out, char *err, size_t en) {
+    return bi_decode_sized(data, n, 0, out, err, en);
+}
+
+int bi_decode_sized(const uint8_t *data, size_t n, uint32_t max_dimension, BIImage *out, char *err, size_t en) {
     memset(out, 0, sizeof(*out));
     if (!data || n < 4 || n > 128u * 1024u * 1024u) {
         return fail(err, en, "File is empty, invalid, or exceeds 128 MiB.");
@@ -801,9 +905,13 @@ int bi_decode(const uint8_t *data, size_t n, BIImage *out, char *err, size_t en)
     uint8_t full_range = 1, prefer_cicp = 0, is_hdr = 0, has_gain_map = 0;
     uint16_t max_cll = 0, max_pall = 0;
     float hdr_headroom = 0.0f;
+    uint32_t source_width = 0, source_height = 0;
 
     avifROData ro = { data, n };
-    if (avifPeekCompatibleFileType(&ro)) {
+    if (is_camera_raw(data, n)) {
+        if (!decode_camera_raw(data, n, max_dimension, &pixels, &w, &h, &orientation,
+                               &source_width, &source_height, err, en)) return 0;
+    } else if (avifPeekCompatibleFileType(&ro)) {
         avifDecoder *d = avifDecoderCreate();
         if (!d) return fail(err, en, "Cannot allocate AVIF decoder.");
         d->maxThreads = 2;
@@ -1173,5 +1281,9 @@ int bi_decode(const uint8_t *data, size_t n, BIImage *out, char *err, size_t en)
     out->hdr_headroom = hdr_headroom;
     out->is_hdr = is_hdr;
     out->has_gain_map = has_gain_map;
+    if (source_width != ow || source_height != oh) {
+        out->source_width = source_width;
+        out->source_height = source_height;
+    }
     return 1;
 }

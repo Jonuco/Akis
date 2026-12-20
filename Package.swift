@@ -19,7 +19,7 @@ let package = Package(
     targets: [
         .target(name: "CImageDecoder", publicHeadersPath: "include",
                 cSettings: [.unsafeFlags(["-I\(deps)/include"])],
-                linkerSettings: [.unsafeFlags(["-L\(deps)/lib"]), .linkedLibrary("avif"), .linkedLibrary("aom"), .linkedLibrary("webpdecoder")]),
+                linkerSettings: [.unsafeFlags(["-L\(deps)/lib"]), .linkedLibrary("avif"), .linkedLibrary("aom"), .linkedLibrary("webpdecoder"), .linkedLibrary("raw"), .linkedLibrary("c++"), .linkedLibrary("z")]),
         .target(name: "ViewerCore", dependencies: ["CImageDecoder"]),
         .executableTarget(name: "Akis", dependencies: ["ViewerCore"], swiftSettings: akisSwiftSettings),
         .executableTarget(name: "ViewerCoreTests", dependencies: ["ViewerCore"], path: "Tests/ViewerCoreTests", resources: [.copy("Fixtures")])

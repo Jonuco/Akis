@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Camera RAW support (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF and more) via LibRaw 0.22.3: embedded JPEG preview or half-size decode for the fit view, full AHD demosaic for 100% detail, export and print. EXIF camera info for TIFF-based RAW files.
+
 ## [0.3.1] - 2026-12-19
 
 ### Fixed

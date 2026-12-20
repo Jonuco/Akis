@@ -84,6 +84,36 @@ struct ViewerCoreTests {
             try expectEqual(Int(bytes[1]), green, name)
         }
     }
+    func testCameraRAWPreviewHalfSizeAndFullDetail() throws {
+        // Synthetic DNG 32x24 with orientation 6: left (red) half of the sensor ends up on top.
+        let preview = try ImageDecoder.decode(fixture("sample.dng"))
+        try expectEqual(preview.originalWidth, 24)
+        try expectEqual(preview.originalHeight, 32)
+        try expectTrue(preview.metadata.camera?.contains("Synthetic") == true)
+        try expectEqual(preview.image.width, 12) // embedded 16x12 JPEG, rotated
+        try expectEqual(preview.image.height, 16)
+        let half = try ImageDecoder.decode(fixture("bare.dng"))
+        try expectEqual(half.originalWidth, 24)
+        try expectEqual(half.image.width, 12) // 2x2 binned, no embedded preview
+        try expectEqual(half.image.height, 16)
+        let detail = try ImageDecoder.decode(fixture("sample.dng"), maximumDimension: nil)
+        try expectEqual(detail.originalWidth, 24)
+        try expectEqual(detail.image.width, 24)
+        try expectEqual(detail.image.height, 32)
+        for decoded in [half, detail] {
+            let bytes = decoded.image.dataProvider!.data! as Data
+            let row = decoded.image.bytesPerRow, w = decoded.image.width, h = decoded.image.height
+            let top = (h / 4) * row + (w / 2) * 4, bottom = (3 * h / 4) * row + (w / 2) * 4
+            try expectGreater(bytes[top], bytes[top + 2])
+            try expectGreater(bytes[bottom + 2], bytes[bottom])
+            try expectEqual(bytes[top + 3], 255)
+        }
+        var truncated = try Data(contentsOf: fixture("bare.dng"))
+        truncated.count = 600
+        let url = try temporaryDirectory().appendingPathComponent("broken.nef")
+        try truncated.write(to: url)
+        try expectThrows(try ImageDecoder.decode(url))
+    }
     func testDisplayBitmapIsBounded() throws {
         let decoded = try ImageDecoder.decode(fixture("sample.avif"), maximumDimension: 8)
         try expectEqual(decoded.originalWidth, 16)
@@ -882,6 +912,7 @@ struct TestRunner {
             ("testRealJPEGPNGWebPAndAVIF", { try $0.testRealJPEGPNGWebPAndAVIF() }),
             ("testWebPExifOrientation", { try $0.testWebPExifOrientation() }),
             ("testAVIFContainerTransforms", { try $0.testAVIFContainerTransforms() }),
+            ("testCameraRAWPreviewHalfSizeAndFullDetail", { try $0.testCameraRAWPreviewHalfSizeAndFullDetail() }),
             ("testDisplayBitmapIsBounded", { try $0.testDisplayBitmapIsBounded() }),
             ("testPremultipliedAlpha", { try $0.testPremultipliedAlpha() }),
             ("testAllEightJPEGOrientations", { try $0.testAllEightJPEGOrientations() }),

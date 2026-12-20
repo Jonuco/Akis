@@ -26,8 +26,9 @@ public enum ImageDecoder {
         var raw = BIImage()
         var error = [CChar](repeating: 0, count: 256)
         let errorCapacity = error.count
+        let rawHint = UInt32(maximumDimension.map { max(1, min($0, 4096)) } ?? 0)
         let ok = input.withUnsafeBytes { buffer in
-            bi_decode(buffer.bindMemory(to: UInt8.self).baseAddress, buffer.count, &raw, &error, errorCapacity)
+            bi_decode_sized(buffer.bindMemory(to: UInt8.self).baseAddress, buffer.count, rawHint, &raw, &error, errorCapacity)
         }
         defer {
             if let iccPtr = raw.icc_profile {
@@ -47,6 +48,9 @@ public enum ImageDecoder {
         }
 
         let width = Int(raw.width), height = Int(raw.height)
+        // A RAW preview may be smaller than the sensor; zoom math needs the full source size.
+        let sourceWidth = raw.source_width > 0 ? Int(raw.source_width) : width
+        let sourceHeight = raw.source_height > 0 ? Int(raw.source_height) : height
         let bytesPerPixel = raw.pixel_format == BI_PIXEL_FORMAT_RGBA8 ? 4 : 8
         let bytesPerRow = width * bytesPerPixel
         let pixelData = Data(bytesNoCopy: pixels, count: height * bytesPerRow, deallocator: .custom { ptr, _ in bi_free(ptr) })
@@ -133,8 +137,8 @@ public enum ImageDecoder {
         let metadata = PhotoMetadata.extract(
             from: input,
             url: url,
-            width: width,
-            height: height,
+            width: sourceWidth,
+            height: sourceHeight,
             fileSize: size,
             fallbackDate: fallbackDate
         )
@@ -143,8 +147,8 @@ public enum ImageDecoder {
         guard let maximumDimension else {
             return DecodedImage(
                 image: image,
-                originalWidth: width,
-                originalHeight: height,
+                originalWidth: sourceWidth,
+                originalHeight: sourceHeight,
                 isHDR: isHDR,
                 contentHeadroom: contentHeadroom,
                 metadata: metadata
@@ -156,8 +160,8 @@ public enum ImageDecoder {
         if scale == 1 {
             return DecodedImage(
                 image: image,
-                originalWidth: width,
-                originalHeight: height,
+                originalWidth: sourceWidth,
+                originalHeight: sourceHeight,
                 isHDR: isHDR,
                 contentHeadroom: contentHeadroom,
                 metadata: metadata
@@ -178,8 +182,8 @@ public enum ImageDecoder {
         )
         return DecodedImage(
             image: reduced,
-            originalWidth: width,
-            originalHeight: height,
+            originalWidth: sourceWidth,
+            originalHeight: sourceHeight,
             isHDR: isHDR,
             contentHeadroom: contentHeadroom,
             metadata: metadata

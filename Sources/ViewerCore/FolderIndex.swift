@@ -1,7 +1,8 @@
 import Foundation
 
 public struct FolderIndex: Sendable {
-    public static let extensions: Set<String> = ["jpg", "jpeg", "jfif", "png", "webp", "avif", "bmp", "tga"]
+    public static let extensions: Set<String> = ["jpg", "jpeg", "jfif", "png", "webp", "avif", "bmp", "tga",
+        "dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "srf", "sr2", "raf", "orf", "rw2", "rwl", "raw", "pef", "srw", "3fr", "fff", "iiq", "erf", "mrw", "mos", "kdc", "dcr"]
     public private(set) var files: [URL]
     public private(set) var position: Int
     public var current: URL { files[position] }

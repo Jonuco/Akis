@@ -5,7 +5,7 @@ ARCH=${1:-$(uname -m)}
 case "$ARCH" in x86_64|arm64) ;; *) echo "Unsupported architecture: $ARCH" >&2; exit 1;; esac
 ROOT=$PWD
 PREFIX="$ROOT/.deps/$ARCH"
-[[ -f "$PREFIX/.complete-v3" ]] && exit 0
+[[ -f "$PREFIX/.complete-v4" ]] && exit 0
 mkdir -p .cache/downloads .cache/src "$PREFIX"
 if ! command -v cmake >/dev/null && [[ ! -x .tools/bin/cmake ]]; then
   python3 -m venv .tools
@@ -27,6 +27,7 @@ fetch() {
 }
 fetch libaom-3.15.0 https://storage.googleapis.com/aom-releases/libaom-3.15.0.tar.gz ea08c38ecc078bc85bb1b691020e52b06250f1a81fe7ca5b624629225081af96 --strip-components=1
 fetch libwebp-1.6.0 https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v1.6.0 93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136 --strip-components=1
+fetch LibRaw-0.22.3 https://codeload.github.com/LibRaw/LibRaw/tar.gz/refs/tags/0.22.3 7edf96c5b70cff88980a02ab0fc8af125cb6a4a377985573c654439d9d02355c --strip-components=1
 fetch libavif-1.4.2 https://codeload.github.com/AOMediaCodec/libavif/tar.gz/refs/tags/v1.4.2 2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d --strip-components=1
 if [[ "$ARCH" == x86_64 ]]; then
   ./scripts/nasm.sh
@@ -55,13 +56,28 @@ clean_stale_cmake_cache ".cache/build-$ARCH/avif-simd-1.4.2" "$ROOT/.cache/src/l
 "$CMAKE" -S .cache/src/libavif-1.4.2 -B ".cache/build-$ARCH/avif-simd-1.4.2" "${COMMON[@]}" -DAVIF_CODEC_AOM=SYSTEM -DAVIF_CODEC_AOM_ENCODE=OFF -DAOM_LIBRARY="$PREFIX/lib/libaom.a" -DAOM_INCLUDE_DIR="$PREFIX/include" -DAVIF_LIBYUV=OFF -DAVIF_LIBSHARPYUV=OFF -DAVIF_BUILD_APPS=OFF -DAVIF_BUILD_TESTS=OFF -DAVIF_CODEC_DAV1D=OFF
 "$CMAKE" --build ".cache/build-$ARCH/avif-simd-1.4.2" -j "$JOBS"
 "$CMAKE" --install ".cache/build-$ARCH/avif-simd-1.4.2"
+# LibRaw ships no CMake build; its Makefile.dist builds objects in-tree, so copy per architecture.
+# Single-threaded (no OpenMP), system zlib for deflate/float DNG, no lossy-DNG libjpeg, no RawSpeed/DNG SDK.
+LIBRAW_BUILD=".cache/build-$ARCH/libraw-0.22.3"
+if [[ ! -f "$LIBRAW_BUILD/lib/libraw.a" ]]; then
+  rm -rf "$LIBRAW_BUILD"
+  mkdir -p "$(dirname "$LIBRAW_BUILD")"
+  cp -R .cache/src/LibRaw-0.22.3 "$LIBRAW_BUILD"
+  make -C "$LIBRAW_BUILD" -f Makefile.dist -j "$JOBS" lib/libraw.a CC="xcrun clang" CXX="xcrun clang++" \
+    CFLAGS="-O3 -I. -w -arch $ARCH -mmacosx-version-min=15.0 -DUSE_ZLIB"
+fi
+cp "$LIBRAW_BUILD/lib/libraw.a" "$PREFIX/lib/"
+mkdir -p "$PREFIX/include/libraw"
+cp .cache/src/LibRaw-0.22.3/libraw/*.h "$PREFIX/include/libraw/"
 mkdir -p "$PREFIX/licenses"
 cp .cache/src/libaom-3.15.0/LICENSE "$PREFIX/licenses/aom-LICENSE"
 cp .cache/src/libaom-3.15.0/PATENTS "$PREFIX/licenses/aom-PATENTS"
 cp .cache/src/libwebp-1.6.0/COPYING "$PREFIX/licenses/webp-COPYING"
 cp .cache/src/libwebp-1.6.0/PATENTS "$PREFIX/licenses/webp-PATENTS"
 cp .cache/src/libavif-1.4.2/LICENSE "$PREFIX/licenses/avif-LICENSE"
+cp .cache/src/LibRaw-0.22.3/LICENSE.CDDL "$PREFIX/licenses/libraw-LICENSE.CDDL"
+cp .cache/src/LibRaw-0.22.3/COPYRIGHT "$PREFIX/licenses/libraw-COPYRIGHT"
 for NOTICE in libyuv x86inc vector fastfeat; do
   cp ".cache/src/libaom-3.15.0/third_party/$NOTICE/LICENSE" "$PREFIX/licenses/aom-$NOTICE-LICENSE"
 done
-touch "$PREFIX/.complete-v3"
+touch "$PREFIX/.complete-v4"

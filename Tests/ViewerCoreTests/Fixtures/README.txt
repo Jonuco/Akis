@@ -12,5 +12,9 @@ These encoders are fixture authoring tools, not application dependencies.
 rotate/mirror/transpose/crop.avif derive from sample.avif by adding standard
 container properties. Reproduce with scripts/generate-transform-fixtures.py.
 
+sample.dng and bare.dng are synthetic 32x24 RGGB DNGs (left half red, right half blue,
+orientation 6); sample.dng embeds sample.jpg as its JPEG preview. Reproduce with
+scripts/generate-raw-fixture.py.
+
 wide.bmp is a synthetic 5000x2 red bitmap with a one-pixel green vertical detail.
 It verifies full-resolution inspection independently of the preview size cap.

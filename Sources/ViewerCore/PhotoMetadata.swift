@@ -197,6 +197,10 @@ public struct PhotoMetadata: Sendable, Equatable {
         if matchesBytes(bytes, at: 0, pngSig) {
             return locatePNGExif(in: bytes)
         }
+        // TIFF-based camera RAW (DNG, CR2, NEF, ARW, PEF, ...): the file itself is the TIFF.
+        if matchesBytes(bytes, at: 0, [0x49, 0x49, 0x2A, 0x00]) || matchesBytes(bytes, at: 0, [0x4D, 0x4D, 0x00, 0x2A]) {
+            return bytes
+        }
         return nil
     }
 
