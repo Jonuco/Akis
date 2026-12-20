@@ -48,6 +48,17 @@ final class PhotoCanvas: NSView {
     private var progress: CGFloat = 1
     private let duration: TimeInterval = 0.22
     private var showingError = false
+    /// Photo sliding out over a blank canvas (trash or undo); the next `show` waits for it to finish.
+    private var trashExiting: CGImage?
+    private var trashExitingIsHDR = false
+    private var trashExitingHeadroom: Float = 1.0
+    private var pendingAfterExit: (() -> Void)?
+    /// Unit direction of the exit, in view axes (unflipped: +dy is up).
+    private var exitVector = CGVector(dx: 0, dy: 1)
+    /// Where a slide-in from blank starts, as a fraction of the view size.
+    private var entryVector = CGVector(dx: 1, dy: 0)
+    /// Set once the exit ends: the next `show` slides in horizontally from blank.
+    private var slideInFromBlank = false
     private var message = L10n.string(.canvasEmptyMessage)
     override var acceptsFirstResponder: Bool { true }
     override var isOpaque: Bool { true }
@@ -71,7 +82,24 @@ final class PhotoCanvas: NSView {
     func prepareForLoading() {
         loading = true
         resetZoom()
+        slideInFromBlank = false
+        // Let a running trash exit finish; only a queued photo becomes stale.
+        if trashExiting != nil { pendingAfterExit = nil } else { stopAnimation() }
+    }
+    /// Slides the current photo out (default: up, for Trash), leaving a blank canvas.
+    func animateExit(toward vector: CGVector = CGVector(dx: 0, dy: 1)) {
+        guard let current else { return }
+        exitVector = vector
         stopAnimation()
+        resetZoom()
+        trashExiting = current
+        trashExitingIsHDR = currentIsHDR
+        trashExitingHeadroom = currentHeadroom
+        self.current = nil
+        showingError = false
+        message = ""
+        progress = 0
+        startAnimation()
     }
     var needsFullResolution: Bool {
         guard viewport.isZoomed, let current else { return false }
@@ -132,7 +160,17 @@ final class PhotoCanvas: NSView {
         onViewportChanged?()
         needsDisplay = true
     }
-    func show(_ image: CGImage, originalSize: CGSize, isHDR: Bool, contentHeadroom: Float, transition: PhotoTransition, direction: Int) {
+    /// `entryFrom`: slide in from blank starting at this offset (fraction of view size); default is the `direction` side.
+    func show(_ image: CGImage, originalSize: CGSize, isHDR: Bool, contentHeadroom: Float, transition: PhotoTransition, direction: Int, entryFrom: CGVector? = nil) {
+        if trashExiting != nil {
+            pendingAfterExit = { [weak self] in
+                self?.show(image, originalSize: originalSize, isHDR: isHDR, contentHeadroom: contentHeadroom, transition: transition, direction: direction, entryFrom: entryFrom)
+            }
+            return
+        }
+        let fromBlank = (slideInFromBlank || entryFrom != nil) && current == nil && transition != .none
+        entryVector = entryFrom ?? CGVector(dx: direction < 0 ? -1 : 1, dy: 0)
+        slideInFromBlank = false
         resetZoom()
         loading = false
         viewport.setImage(pixels: originalSize)
@@ -142,7 +180,7 @@ final class PhotoCanvas: NSView {
         previous = shouldAnimate ? current : nil
         previousIsHDR = shouldAnimate ? currentIsHDR : false
         previousHeadroom = shouldAnimate ? currentHeadroom : 1.0
-        activeTransition = shouldAnimate ? transition : .none
+        activeTransition = shouldAnimate ? transition : (fromBlank ? .slideHorizontal : .none)
         slideDirection = direction < 0 ? -1 : 1
         current = image
         currentIsHDR = isHDR
@@ -150,41 +188,52 @@ final class PhotoCanvas: NSView {
         showingError = false
         message = ""
         updateDynamicRange()
-        progress = previous == nil ? 1 : 0
-        if previous != nil {
-            started = ProcessInfo.processInfo.systemUptime
-            let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] timer in
-                guard let self else { timer.invalidate(); return }
-                MainActor.assumeIsolated {
-                    let t = min(1, (ProcessInfo.processInfo.systemUptime - self.started) / self.duration)
-                    self.progress = CGFloat(t * t * (3 - 2 * t))
-                    if t >= 1 { self.stopAnimation() }
-                    self.needsDisplay = true
-                }
-            }
-            self.timer = timer
-            RunLoop.main.add(timer, forMode: .common)
-        }
+        progress = previous == nil && !fromBlank ? 1 : 0
+        if progress == 0 { startAnimation() }
         needsDisplay = true
+    }
+    private func startAnimation() {
+        started = ProcessInfo.processInfo.systemUptime
+        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] timer in
+            guard let self else { timer.invalidate(); return }
+            MainActor.assumeIsolated {
+                let t = min(1, (ProcessInfo.processInfo.systemUptime - self.started) / self.duration)
+                self.progress = CGFloat(t * t * (3 - 2 * t))
+                if t >= 1 { self.stopAnimation() }
+                self.needsDisplay = true
+            }
+        }
+        self.timer = timer
+        RunLoop.main.add(timer, forMode: .common)
     }
     func stopAnimation() {
         timer?.invalidate(); timer = nil
         previous = nil; previousIsHDR = false; previousHeadroom = 1.0
         activeTransition = .none; progress = 1
+        if trashExiting != nil {
+            trashExiting = nil; trashExitingIsHDR = false; trashExitingHeadroom = 1.0
+            slideInFromBlank = true
+            let pending = pendingAfterExit
+            pendingAfterExit = nil
+            pending?()
+        }
         updateDynamicRange()
         needsDisplay = true
     }
     func showError(_ text: String) {
         resetZoom(); loading = false
-        stopAnimation(); current = nil; currentIsHDR = false; currentHeadroom = 1.0
+        pendingAfterExit = nil; slideInFromBlank = false
+        current = nil; currentIsHDR = false; currentHeadroom = 1.0
+        if trashExiting == nil { stopAnimation() } // a running trash exit reveals the message when it ends
         showingError = true; message = text
         updateDynamicRange()
         needsDisplay = true
     }
     func updateDynamicRange() {
         let screenSupportsEDR = (window?.screen?.maximumPotentialExtendedDynamicRangeColorComponentValue ?? 1.0) > 1.0
-        let activeHDR = (currentIsHDR || (previous != nil && previousIsHDR)) && hdrDisplayEnabled && screenSupportsEDR
-        let activeHeadroom = max(currentIsHDR ? currentHeadroom : 1.0, (previous != nil && previousIsHDR) ? previousHeadroom : 1.0)
+        let activeHDR = (currentIsHDR || (previous != nil && previousIsHDR) || (trashExiting != nil && trashExitingIsHDR)) && hdrDisplayEnabled && screenSupportsEDR
+        let activeHeadroom = max(currentIsHDR ? currentHeadroom : 1.0, (previous != nil && previousIsHDR) ? previousHeadroom : 1.0,
+                                 (trashExiting != nil && trashExitingIsHDR) ? trashExitingHeadroom : 1.0)
         activeHDRDisplay = activeHDR
 
         if activeHDR {
@@ -247,8 +296,13 @@ final class PhotoCanvas: NSView {
                     draw(detail ?? current, isHDR: currentIsHDR, alpha: 1, offset: currOffset, blendMode: .normal, context: context)
                 }
             } else {
-                draw(detail ?? current, isHDR: currentIsHDR, alpha: 1, offset: .zero, blendMode: .normal, context: context)
+                // Only a slide-in after a trash exit animates without a previous photo.
+                let offset = activeTransition == .slideHorizontal
+                    ? CGPoint(x: entryVector.dx * (1 - progress) * bounds.width, y: entryVector.dy * (1 - progress) * bounds.height) : .zero
+                draw(detail ?? current, isHDR: currentIsHDR, alpha: 1, offset: offset, blendMode: .normal, context: context)
             }
+        } else if let trashExiting {
+            draw(trashExiting, isHDR: trashExitingIsHDR, alpha: 1, offset: CGPoint(x: exitVector.dx * progress * bounds.width, y: exitVector.dy * progress * bounds.height), blendMode: .normal, context: context)
         } else {
             let style = NSMutableParagraphStyle()
             style.alignment = .center

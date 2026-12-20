@@ -400,7 +400,10 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         }
     }
 
-    func open(_ url: URL) {
+    /// How the next photo arrives: after Trash it slides in from the side, after Undo the restored photo drops back from above.
+    enum Arrival { case normal, afterTrash, restored }
+
+    func open(_ url: URL, arrival: Arrival = .normal) {
         showWindow(nil); window?.makeKeyAndOrderFront(nil)
         generation += 1
         lastNavigationDirection = 1
@@ -420,7 +423,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
                 switch result {
                 case .success(let folder):
                     self.index = folder
-                    self.load()
+                    self.load(arrival: arrival)
                 case .failure(let error):
                     self.loadingIndicator.stopLoading()
                     self.canvas.showError(error.localizedDescription)
@@ -448,7 +451,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         index = folder; load()
     }
 
-    private func load() {
+    private func load(arrival: Arrival = .normal) {
         guard let folder = index else { return }
         generation += 1
         let request = generation, url = folder.current
@@ -460,7 +463,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         window?.title = "\(url.lastPathComponent) — Akis"
         window?.representedURL = url
         if let cached = preloadCache.removeValue(forKey: url) {
-            presentDecoded(cached, url: url)
+            presentDecoded(cached, url: url, arrival: arrival)
             schedulePreload()
             return
         }
@@ -472,7 +475,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
                 guard let self, self.generation == request else { return }
                 switch result {
                 case .success(let decoded):
-                    self.presentDecoded(decoded, url: url)
+                    self.presentDecoded(decoded, url: url, arrival: arrival)
                     self.schedulePreload()
                 case .failure(let error):
                     self.loadingIndicator.stopLoading()
@@ -488,18 +491,24 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         queue.addOperation(op)
     }
 
-    private func presentDecoded(_ decoded: DecodedImage, url: URL) {
+    private func presentDecoded(_ decoded: DecodedImage, url: URL, arrival: Arrival = .normal) {
         loadingIndicator.stopLoading()
-        let transition: PhotoTransition = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        var transition: PhotoTransition = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             ? .none
             : ViewerSettings.shared.photoTransition
+        var entryFrom: CGVector?
+        if arrival != .normal, transition.isSlide {
+            transition = .slideHorizontal
+            if arrival == .restored { entryFrom = CGVector(dx: 0, dy: 1) } // from above, reversing the Trash exit
+        }
         canvas.show(
             decoded.image,
             originalSize: CGSize(width: decoded.originalWidth, height: decoded.originalHeight),
             isHDR: decoded.isHDR,
             contentHeadroom: decoded.contentHeadroom,
             transition: transition,
-            direction: lastNavigationDirection
+            direction: lastNavigationDirection,
+            entryFrom: entryFrom
         )
         canvas.setAccessibilityLabel(url.lastPathComponent)
         currentMetadata = decoded.metadata
@@ -734,6 +743,9 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         let message = L10n.format(.toastMovedToTrashFormat, url.lastPathComponent)
         toast.show(message: message, actionTitle: lastTrashed == nil ? nil : L10n.string(.toastUndo))
         let removedAt = folder.position
+        if ViewerSettings.shared.photoTransition.isSlide, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            canvas.animateExit()
+        }
         guard folder.remove(at: removedAt) else {
             index = nil
             showTrashPlaceholder(L10n.string(.canvasEmptyMessage), status: message)
@@ -742,7 +754,7 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
         index = folder
         if ViewerSettings.shared.autoAdvanceAfterTrash {
             lastNavigationDirection = removedAt < folder.files.count ? 1 : -1
-            load()
+            load(arrival: .afterTrash)
         } else {
             trashGapIndex = removedAt
             showTrashPlaceholder(L10n.string(.canvasMovedToTrashMessage), status: message)
@@ -778,7 +790,13 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
             showTransientStatus(L10n.format(.statusRestoreFailedFormat, error.localizedDescription), duration: 3.5)
             return
         }
-        open(original)
+        if ViewerSettings.shared.photoTransition.isSlide, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+           let shown = currentURL {
+            // Reverse the Trash slide-in: the shown photo leaves toward the side it came from.
+            let restoredIsBefore = original.lastPathComponent.localizedStandardCompare(shown.lastPathComponent) == .orderedAscending
+            canvas.animateExit(toward: CGVector(dx: restoredIsBefore ? 1 : -1, dy: 0))
+        }
+        open(original, arrival: .restored)
     }
 
     private func showTransientStatus(_ text: String, duration: TimeInterval = 2.0) {
@@ -973,4 +991,8 @@ final class ViewerController: NSWindowController, NSMenuItemValidation, NSWindow
     @objc func resetZoom() { canvas.resetZoom() }
     @objc func zoomActualSize() { canvas.setZoom(scale: 1.0) }
     @objc func zoomDefaultLevel() { canvas.setZoom(scale: ViewerSettings.shared.defaultZoomScale) }
+}
+
+private extension PhotoTransition {
+    var isSlide: Bool { self == .slideHorizontal || self == .slideVertical }
 }
